@@ -4,14 +4,7 @@ defined('ABSPATH')||exit;
 function ff_excel_link($c){
  return wp_nonce_url(ff_link('excel',$c),'ff_excel');
 }
-function ff_export_rows(){
- yield ['الاسم','البريد الإلكتروني','واتساب','الدولة','تاريخ التسجيل'];
- foreach(ff_list() as $p){
-  $r=get_post_meta($p->ID,'_ff_data',true);
-  if(!is_array($r))continue;
-  yield [$r['name']??'',$r['email']??'',$r['whatsapp']??'',$r['country']??'',$p->post_date];
- }
-}
+require_once __DIR__.'/contacts.php';
 function ff_export_excel(){
  check_admin_referer('ff_excel');
  if(!current_user_can('manage_options'))wp_die('غير مصرح');
@@ -24,24 +17,13 @@ function ff_export_excel(){
  $ns='http://schemas.openxmlformats.org';
  $rel=$ns.'/officeDocument/2006/relationships';
  $main=$ns.'/spreadsheetml/2006/main';
- $zip->addFromString('[Content_Types].xml','<Types xmlns="'.$ns.'/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+ $zip->addFromString('[Content_Types].xml','<Types xmlns="'.$ns.'/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
  foreach(['_rels/.rels'=>['officeDocument','xl/workbook.xml'],'xl/_rels/workbook.xml.rels'=>['worksheet','worksheets/sheet1.xml']] as $path=>[$type,$target]){
-  $zip->addFromString($path,'<Relationships xmlns="'.$ns.'/package/2006/relationships"><Relationship Id="rId1" Type="'.$rel.'/'.$type.'" Target="'.$target.'"/></Relationships>');
+  $extra=$type==='worksheet'?'<Relationship Id="rId2" Type="'.$rel.'/styles" Target="styles.xml"/>':'';
+  $zip->addFromString($path,'<Relationships xmlns="'.$ns.'/package/2006/relationships"><Relationship Id="rId1" Type="'.$rel.'/'.$type.'" Target="'.$target.'"/>'.$extra.'</Relationships>');
  }
- $zip->addFromString('xl/workbook.xml','<workbook xmlns="'.$main.'" xmlns:r="'.$rel.'"><sheets><sheet name="قائمة الانتظار" sheetId="1" r:id="rId1"/></sheets></workbook>');
- $xml='<worksheet xmlns="'.$main.'"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
- foreach([30,40,24,20,25] as $i=>$width){$n=$i+1;$xml.='<col min="'.$n.'" max="'.$n.'" width="'.$width.'" customWidth="1"/>';}
- $xml.='</cols><sheetData>';
- foreach(ff_export_rows() as $i=>$row){
-  $n=$i+1;$xml.='<row r="'.$n.'">';
-  foreach($row as $j=>$cell){
-   // Inline strings preserve phone numbers and prevent formula interpretation.
-   $text=htmlspecialchars((string)$cell,ENT_XML1|ENT_DISALLOWED|ENT_SUBSTITUTE,'UTF-8');
-   $xml.='<c r="'.chr(65+$j).$n.'" t="inlineStr"><is><t xml:space="preserve">'.$text.'</t></is></c>';
-  }
-  $xml.='</row>';
- }
- $zip->addFromString('xl/worksheets/sheet1.xml',$xml.'</sheetData><autoFilter ref="A1:E'.$n.'"/></worksheet>');
+ $zip->addFromString('xl/workbook.xml','<workbook xmlns="'.$main.'" xmlns:r="'.$rel.'"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>');
+ ff_contacts_sheet($zip,$main,ff_export_rows());
  if(!$zip->close())wp_die('تعذّر تجهيز ملف Excel.');
  nocache_headers();
  header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

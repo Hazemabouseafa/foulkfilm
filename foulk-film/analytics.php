@@ -3,6 +3,7 @@ defined('ABSPATH')||exit;
 function ff_events_table(){
  global $wpdb;
  $table=$wpdb->prefix.'foulk_events';
+ if((int)get_option('ff_events_schema')===2)return $table;
  if(!get_option('ff_events_schema')){
   $charset=$wpdb->get_charset_collate();
   $wpdb->query("CREATE TABLE IF NOT EXISTS $table (
@@ -15,14 +16,31 @@ function ff_events_table(){
    KEY event_day (event_day),
    KEY visitor (visitor)
   ) $charset");
-  if(!$wpdb->last_error)update_option('ff_events_schema',1);
+  if($wpdb->last_error)return $table;
  }
+ if(!$wpdb->get_var("SHOW COLUMNS FROM $table LIKE 'location'")){
+  $wpdb->query("ALTER TABLE $table ADD COLUMN location varchar(190) NOT NULL DEFAULT ''");
+  if($wpdb->last_error)return $table;
+ }
+ update_option('ff_events_schema',2);
  return $table;
+}
+function ff_event_location($zone){
+ // Prefer country/city headers from the edge. Never store the visitor's IP.
+ $code=strtoupper((string)($_SERVER['HTTP_CF_IPCOUNTRY']??''));
+ if(preg_match('/^[A-Z]{2}$/D',$code)&&$code!=='XX'){
+  $city=sanitize_text_field(rawurldecode($_SERVER['HTTP_CF_IPCITY']??''));
+  return $code.'|'.(strlen($city)<130?str_replace('|','',$city):'').'|edge';
+ }
+ if(!is_string($zone)||!in_array($zone,timezone_identifiers_list(DateTimeZone::ALL_WITH_BC),true))return '';
+ try{$info=(new DateTimeZone($zone))->getLocation();}catch(Exception $e){return '';}
+ $country=$info['country_code']??'';
+ return preg_match('/^[A-Z]{2}$/D',$country)?$country.'||zone':'';
 }
 function ff_analytics_client($page,$open){
  if(current_user_can('manage_options'))return;
  $config=['endpoint'=>rest_url('foulk/v1/event'),'page'=>$page,'open'=>$open,'master'=>ff_program_url('masterclass'),'nonce'=>wp_create_nonce('wp_rest')];
- wp_enqueue_script('ff-analytics',get_theme_file_uri('analytics.js'),[],'1.13.0',true);
+ wp_enqueue_script('ff-analytics',get_theme_file_uri('analytics.js'),[],'1.15.0',true);
  wp_add_inline_script('ff-analytics','window.ffAnalytics='.ff_json($config).';','before');
 }
 add_action('rest_api_init',function(){
@@ -43,7 +61,9 @@ add_action('rest_api_init',function(){
    $hash=hash_hmac('sha256',$visitor,wp_salt('auth'));
    $table=ff_events_table();
    $day=wp_date('Y-m-d');
-   $ok=$wpdb->insert($table,['visitor'=>$hash,'event_day'=>$day,'page_key'=>$page,'action_key'=>$event]);
+   $row=['visitor'=>$hash,'event_day'=>$day,'page_key'=>$page,'action_key'=>$event];
+   if($event==='view'&&(int)get_option('ff_events_schema')===2)$row['location']=ff_event_location($request['zone']);
+   $ok=$wpdb->insert($table,$row);
    if(!$ok)return new WP_Error('unavailable','Storage unavailable',['status'=>503]);
    if(get_option('ff_events_cleanup')!==$day){
     $cutoff=current_datetime()->modify('-364 days')->format('Y-m-d');
@@ -111,6 +131,23 @@ function ff_analytics_panel($course){
  <div class="ff-metrics"><?php foreach($metrics as [$label,$value,$sub]):?>
  <div><?=esc_html($label)?><b><?=esc_html($value)?></b><small><?=esc_html($sub)?></small></div>
  <?php endforeach;?></div>
+ <details open><summary>مواقع الزوار</summary>
+ <?php
+ $places=(int)get_option('ff_events_schema')===2?$wpdb->get_results($wpdb->prepare("SELECT location, COUNT(DISTINCT visitor) AS visitors, COUNT(*) AS views FROM $table WHERE event_day >= %s AND action_key='view' GROUP BY location ORDER BY visitors DESC",$from)):[];
+ if(!$places)echo '<p>ستظهر الدول هنا عند تسجيل زيارات جديدة.</p>';
+ else{?>
+ <table><thead><tr><th>الدولة</th><th>المدينة</th><th>الزوار</th><th>المشاهدات</th></tr></thead><tbody>
+ <?php foreach($places as $place):[$code,$city,$source]=array_pad(explode('|',$place->location),3,'');?>
+ <tr><td><span data-ff-country="<?=esc_attr($code)?>"><?=esc_html($code?:'غير محدد')?></span> <?=$source==='zone'?'<small>تقريبي</small>':''?></td><td><?=esc_html($city?:'—')?></td><td><?=intval($place->visitors)?></td><td><?=intval($place->views)?></td></tr>
+ <?php endforeach;?></tbody></table>
+ <script>
+ if(Intl.DisplayNames){
+  const names=new Intl.DisplayNames(['ar'],{type:'region'});
+  document.querySelectorAll('[data-ff-country]').forEach(el=>{if(/^[A-Z]{2}$/.test(el.dataset.ffCountry))el.textContent=names.of(el.dataset.ffCountry)})
+ }
+ </script>
+ <?php }?>
+ <small>المدينة تظهر عند توفرها من مزوّد الشبكة. الدولة التقريبية مستنتجة من توقيت المتصفح وقد تختلف عن مكان الزائر.</small></details>
  <details><summary>تفاصيل الضغطات حسب الزر</summary>
  <table><thead><tr><th>المصدر</th><th>الضغطات</th><th>الزوار</th></tr></thead><tbody>
  <?php foreach($actions as [$key,$event,$label]):[$hits,$people]=$by[$key][$event]??[0,0];?>

@@ -1,12 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+  <meta name="format-detection" content="telephone=no" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{guideTitle}}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #e4e5e2;
@@ -503,7 +501,7 @@
       display: inline-block;
       background: var(--gold);
       color: var(--ink);
-      font-family: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
+      font-family: "IBM Plex Sans Arabic", sans-serif;
       font-style: normal;
       font-weight: 800;
       font-size: 1.02rem;
@@ -1655,7 +1653,7 @@
     <div class="prog" id="ffProg"></div>
 
     <div class="wrap">
-      <div class="topbar">
+      <div class="topbar" role="navigation" aria-label="التنقل الرئيسي">
         <a class="brand" href="{{home}}" data-home-link="true" aria-label="فُلك فيلم">
           <span class="logo" aria-hidden="true">
             {{brand_image}}

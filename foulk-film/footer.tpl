@@ -19,7 +19,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
     {{email}}
    </a>
-   <small>{{B67}} <bdi dir="ltr">{{tax}}</bdi></small>
+   <small>{{B67}} <bdi dir="ltr" class="ff-tax">{{tax}}</bdi></small>
   </div>
  </div>
 </footer>

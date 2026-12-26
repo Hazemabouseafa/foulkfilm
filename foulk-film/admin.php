@@ -78,7 +78,10 @@ add_action('admin_menu',function(){
 });
 add_action('wp_dashboard_setup',function(){if(current_user_can('manage_options'))wp_add_dashboard_widget('ff_overview','فُلك فيلم · لوحة التحكم',function(){echo '<p dir="rtl"><a class="button button-primary" href="'.esc_url(ff_link()).'">لوحة فُلك فيلم</a></p>';ff_registration_panel('masterclass',array_replace(ff_site(),ff_courses()['masterclass']));});});
 add_action('admin_enqueue_scripts',function(){
- if(($_GET['page']??'')!=='foulk'||empty($_GET['section']))return;
+ if(($_GET['page']??'')!=='foulk')return;
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.15.0');
+ wp_add_inline_style('ff-plex',".wrap.ff,.wrap.ff *:not(.dashicons),#wpbody .wrap.ff .pane :is(input,textarea,button,select){font-family:'IBM Plex Sans Arabic',sans-serif!important}");
+ if(empty($_GET['section']))return;
  if(in_array($_GET['section'],['hero','teacher'],true))wp_enqueue_media();
  wp_enqueue_script('ff-controls',get_theme_file_uri('controls.js'),[],'1.7.0',true);
  wp_enqueue_style('ff-controls',get_theme_file_uri('controls.css'),[],'1.7.0');
@@ -89,8 +92,8 @@ add_action('admin_init',function(){
  if($g==='excel')ff_export_excel();
  if($g==='export'){
  check_admin_referer('ff_csv');nocache_headers();header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename=foulk-waitlist.csv');
- $fp=fopen('php://output','w');fwrite($fp,"\xEF\xBB\xBF");fputcsv($fp,['الاسم','البريد','واتساب','الدولة','التسجيل']);
- foreach(ff_list() as $p){$r=get_post_meta($p->ID,'_ff_data',true);if(!$r)continue;$r[]=$p->post_date;fputcsv($fp,array_map(fn($x)=>preg_match('/^[=+@\-\s]/u',$x)?"'".$x:$x,$r));}exit;
+ $fp=fopen('php://output','w');fwrite($fp,"\xEF\xBB\xBF");
+ foreach(ff_export_rows() as $row)fputcsv($fp,array_map(fn($x)=>preg_match('/^[=+@\-\s]/u',$x)?"'".$x:$x,$row),',','"','');exit;
  }
  if(!isset($_POST['ff_save']))return;
  check_admin_referer('ff_'.$g.'_'.$c);$post=wp_unslash($_POST);
@@ -161,9 +164,9 @@ function ff_admin(){
  echo '<form method="post" class="pane">';wp_nonce_field('ff_'.$g.'_'.$c);
  if(ff_per($g))echo '<h2>'.esc_html($v['courseName']).'</h2>';
  if($g==='people'){
- echo '<a class="button button-primary ff-excel" href="'.esc_url(ff_excel_link($c)).'">تحميل Excel (.xlsx)</a> <a class="button" href="'.esc_url(wp_nonce_url(ff_link('export',$c),'ff_csv')).'">تصدير CSV</a><input type="hidden" name="ff_save" value="1"><div style="overflow:auto"><table class="widefat striped"><thead><tr><th>الاسم</th><th>البريد</th><th>واتساب</th><th>الدولة</th><th>التاريخ</th><th></th></tr></thead><tbody>';
- $list=ff_list();if(!$list)echo '<tr><td colspan="6">لا توجد طلبات حتى الآن.</td></tr>';
- foreach($list as $p){$r=get_post_meta($p->ID,'_ff_data',true);if(!$r)continue;echo '<tr>';foreach($r as $x)echo '<td>'.esc_html($x).'</td>';echo '<td>'.esc_html($p->post_date).'</td><td><button name="delete_id" value="'.$p->ID.'" onclick="return confirm(\'حذف هذا الطلب؟\')">حذف</button></td></tr>';}
+ echo '<a class="button button-primary ff-excel" href="'.esc_url(ff_excel_link($c)).'">تحميل Excel (.xlsx)</a> <a class="button" href="'.esc_url(wp_nonce_url(ff_link('export',$c),'ff_csv')).'">تصدير CSV</a><input type="hidden" name="ff_save" value="1"><div style="overflow:auto"><table class="widefat striped"><thead><tr><th>الاسم</th><th>البريد</th><th>واتساب</th><th>الدولة</th><th>المدينة</th><th>ملاحظة</th><th>التاريخ</th><th></th></tr></thead><tbody>';
+ $list=ff_list();if(!$list)echo '<tr><td colspan="8">لا توجد طلبات حتى الآن.</td></tr>';
+ foreach($list as $p){$r=get_post_meta($p->ID,'_ff_data',true);if(!$r)continue;echo '<tr>';foreach(['name','email','whatsapp','country','city','note'] as $field)echo '<td style="min-width:95px;overflow-wrap:anywhere">'.esc_html($r[$field]??'').'</td>';echo '<td>'.esc_html($p->post_date).'</td><td><button name="delete_id" value="'.$p->ID.'" onclick="return confirm(\'حذف هذا الطلب؟\')">حذف</button></td></tr>';}
  echo '</tbody></table></div>';
  }elseif($g==='reviews'){
  echo '<script type="application/json" id="ff-programs">'.ff_json(array_values(array_map(fn($item)=>$item['courseName']??ff_site()['courseName'],$cs))).'</script>';

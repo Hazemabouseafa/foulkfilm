@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <meta name="format-detection" content="telephone=no" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{htitle}}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   
   <style>
     :root {
@@ -365,6 +363,7 @@
                   </div>
                 </div>
 
+                <div class="ff-optional"><label>المدينة (اختياري)<input name="city" autocomplete="address-level2" maxlength="80"></label><label>ملاحظة (اختياري)<textarea name="note" rows="2" maxlength="500"></textarea></label></div>
                 <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <button
                     id="wlSubmit" type="submit"
@@ -642,7 +641,7 @@
           }
 
           waitlistSubmit.disabled = true;
-          const payload = { name, email, whatsapp, country, source: 'homepage-waitlist' };
+          const payload = { name, email, whatsapp, country, city:fd.get('city').trim(), note:fd.get('note').trim(), source: 'homepage-waitlist' };
 
           if (!WAITLIST_ENDPOINT) {
             waitlistMsg.textContent = 'تم التحقق من البيانات؛ أضف WAITLIST_ENDPOINT لحفظها تلقائيًا.';

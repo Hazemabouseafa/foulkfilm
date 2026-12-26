@@ -47,10 +47,11 @@ function ff_render(){
  $logo=$v['logo']?:get_theme_file_uri('foulk-logo.png');
  $zoom=$v['logo']?'none':'scale(1.85)';
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;transform:'.$zoom.';pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),[],'1.14.0');
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.15.0');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'1.15.0');
  wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',true);
  wp_enqueue_script('ff-trigger',get_theme_file_uri('ScrollTrigger.js'),['ff-gsap'],'3.13.0',true);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),['ff-trigger'],'1.14.0',true);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),['ff-trigger'],'1.15.0',true);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
@@ -98,6 +99,11 @@ add_action('rest_api_init',function(){
  $d=$req->get_json_params();if(!is_array($d))return new WP_Error('invalid','Invalid data',['status'=>400]);
  foreach(['name','email','country','whatsapp'] as $k){if(!is_string($d[$k]??null)||!trim($d[$k])||strlen($d[$k])>240)return new WP_Error('invalid','Invalid field',['status'=>400]);$fields[$k]=sanitize_text_field($d[$k]);}
  if(!is_email($fields['email'])||!preg_match('/^[+0-9٠-٩۰-۹() \-]{7,32}$/u',$fields['whatsapp']))return new WP_Error('invalid','Invalid contact',['status'=>400]);
+ foreach(['city'=>80,'note'=>500] as $k=>$length){
+  $x=$d[$k]??'';
+  if(!is_string($x)||strlen($x)>$length*4)return new WP_Error('invalid','Invalid field',['status'=>400]);
+  $fields[$k]=$k==='note'?sanitize_textarea_field($x):sanitize_text_field($x);
+ }
  $key='ff_limit_'.wp_hash($_SERVER['REMOTE_ADDR']??'');$count=(int)get_transient($key);if($count>=12)return new WP_Error('limit','Retry later',['status'=>429]);
  set_transient($key,$count+1,60);
  $hash=wp_hash(strtolower($fields['email']));if(!get_posts(['post_type'=>'ff_interest','post_status'=>'private','meta_key'=>'_ff_hash','meta_value'=>$hash,'numberposts'=>1])){

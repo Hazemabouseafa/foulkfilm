@@ -12,6 +12,7 @@
  }catch{visitor=fresh()}
  function track(event){
   const data=new URLSearchParams({visitor,event,page:config.page,_wpnonce:config.nonce})
+  if(event==='view')data.set('zone',Intl.DateTimeFormat().resolvedOptions().timeZone||'')
   if(!navigator.sendBeacon?.(config.endpoint,data))fetch(config.endpoint,{method:'POST',body:data,keepalive:true}).catch(()=>{})
  }
  track('view')

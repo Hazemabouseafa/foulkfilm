@@ -7,7 +7,7 @@
    pending=false
    const range=document.documentElement.scrollHeight-innerHeight
    const pct=range>0?Math.min(1,Math.max(0,scrollY/range)):0
-   const visible=book.getBoundingClientRect().bottom<=4
+   const visible=book.getBoundingClientRect().bottom<=document.querySelector("#ff .topbar").offsetHeight
    line.style.transform='scaleX('+pct+')'
    if(shown===visible)return
    shown=visible
