@@ -116,7 +116,10 @@ body:has(#ffDock),#ff:has(#ffDock){overflow-x:clip}
 }
 
 html,html body{background:#edf0ed}
-#testimonials article{touch-action:pan-y pinch-zoom}
+#testimonials article{touch-action:pan-y pinch-zoom;padding:24px 30px 20px}
+#testimonials article>div:first-child{font-size:40px;height:28px;margin-bottom:4px}
+#testimonials article>div:has(#testiAuthor){padding-top:12px;gap:10px}
+#testimonials article>div:has(>#testiProgress){margin-top:14px;height:5px}
 #testiQuote,#testiAuthor,#testiCourse{
  display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere
 }
@@ -125,7 +128,7 @@ html,html body{background:#edf0ed}
  -webkit-line-clamp:5;line-clamp:5
 }
 #testiMore{
- display:flex;align-items:center;width:max-content;height:44px;margin:0;
+ display:flex;align-items:center;width:max-content;height:38px;margin:0;
  background:transparent;color:#0c624b;font-size:15px;font-weight:700;
  text-decoration:underline;text-underline-offset:4px;cursor:pointer
 }
@@ -230,7 +233,17 @@ html:has(.ff-mast){scroll-padding-top:10px}
 }
 @media(max-width:650px){
  #ff .speaker-card,#ff .rules-grid{grid-template-columns:minmax(0,1fr)}
- #courses article .clapper-line+div,#testimonials article{padding:20px}
+ #courses article .clapper-line+div{padding:20px}
+ #testimonials article{padding:14px 16px}
+ #testimonials article>div:first-child{font-size:34px;height:22px;margin-bottom:3px}
+ #testimonials article>div:has(#testiAuthor){padding-top:9px;gap:4px}
+ #testimonials article>div:has(>#testiProgress){margin-top:10px;height:4px}
+ #testiQuote{line-height:1.55;height:7.75em;height:5lh}
+ #testiMore{height:36px}
+ #testiCourse{margin-top:0}
+}
+@media(max-width:639px){
+ #testimonials article div:has(>#testiPrev){justify-content:center}
 }
 @media(max-width:359px){
  #ff .wrap{padding-inline:12px}
