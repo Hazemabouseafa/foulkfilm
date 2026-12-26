@@ -55,6 +55,19 @@ function ff_first_paint(){
   echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="'.esc_url($font).'">';
  }
 }
+function ff_teacher_photo($v){
+ $url=trim($v['photo']??'');
+ if(!$url){
+  return trim($v['teacher']??'')==='علي حجازي'?get_theme_file_uri('ali-hegazy.webp'):'';
+ }
+ // A pasted WordPress thumbnail URL may refer to a larger attachment.
+ $original=preg_replace('~-\d+x\d+(?=\.[a-z0-9]+$)~i','',$url);
+ if($original!==$url){
+  $id=attachment_url_to_postid($original);
+  if($id)return wp_get_attachment_image_url($id,'full')?:$url;
+ }
+ return $url;
+}
 function ff_render(){
  $v=ff_site();$courses=ff_courses();$route=get_query_var('ff_document');$guide=$route==='guide'||isset($_GET['foulk_guide']);$key=$route?'masterclass':sanitize_key($_GET['foulk_guide']??$_GET['foulk_course']??'');
  $detail=isset($courses[$key]);$open=[];
@@ -66,16 +79,19 @@ function ff_render(){
  $logo=$v['logo']?:get_theme_file_uri('foulk.svg');
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.16.2');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'1.16.2');
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.16.3');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'1.16.3');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'1.16.2',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'1.16.3',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
    if(!$guide)$s=str_replace('</head>','<style>#ffBuy .cd-title,#ffBuy .cd-grid,#ffBuy .buy-meta-items{display:none}</style></head>',$s);
   }
-  $s=preg_replace_callback('~\{\{photo\}\}(.*?)\{\{endphoto\}\}~s',fn($m)=>$v['photo']?esc_url($v['photo']):$m[1],$s);
+  if(!$guide){
+   $photo=ff_teacher_photo($v);
+   $s=preg_replace_callback('~\{\{photo\}\}(.*?)\{\{endphoto\}\}~s',fn($m)=>$photo?esc_url($photo):$m[1],$s);
+  }
   $axes='';foreach(ff_lines($v['axes']) as $t)$axes.='<li>'.esc_html($t).'</li>';
   $faq='';foreach(ff_lines($v['faq']) as $t){[$q,$a]=array_pad(explode('|',$t,2),2,'');$faq.='<details><summary>'.esc_html(trim($q)).'</summary><p>'.esc_html(trim($a)).'</p></details>';}
   $cfg=ff_config($v);
