@@ -1660,7 +1660,7 @@
               <div>
                 <div class="speaker-badge">{{teacher}}</div>
                 <p>{{M19}}</p>
-                <a class="speaker-site-card" href="{{website}}" target="_blank" rel="noopener">
+                <a class="speaker-site-card" href="{{website}}" target="_blank" rel="noopener noreferrer">
                   <span class="speaker-site-text">
                     <span class="speaker-site-title">{{Mnew2}}</span>
                     <span class="speaker-site-url">{{Mnew3}}</span>

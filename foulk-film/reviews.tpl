@@ -6,12 +6,52 @@
       const course = document.getElementById('testiCourse');
       const counter = document.getElementById('testiCounter');
       const progress = document.getElementById('testiProgress');
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.id = 'testiMore';
+      more.textContent = 'اقرأ المزيد';
+      more.setAttribute('aria-haspopup','dialog');
+      more.setAttribute('aria-controls','testiFull');
+      quote.after(more);
+      const dialog = document.createElement('dialog');
+      dialog.id = 'testiFull';
+      dialog.setAttribute('aria-labelledby','testiName');
+      dialog.innerHTML = '<header><h2 id="testiName"></h2><button type="button" aria-label="إغلاق" autofocus><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header><div tabindex="0"><small></small><p></p></div>';
+      document.body.append(dialog);
+      function measure() {
+        const clipped = quote.scrollHeight > quote.clientHeight + 1;
+        more.style.visibility = clipped ? 'visible' : 'hidden';
+        more.disabled = !clipped;
+      }
+      if (window.ResizeObserver) new ResizeObserver(measure).observe(quote);
+      else window.addEventListener('resize',measure);
+      document.fonts?.ready.then(measure);
+      more.addEventListener('click', () => {
+        clearTimeout(timer);
+        if (window.innerWidth > document.documentElement.clientWidth)
+          document.documentElement.classList.add('ff-review-gutter');
+        dialog.querySelector('h2').textContent = author.textContent;
+        dialog.querySelector('small').textContent = course.textContent;
+        dialog.querySelector('p').textContent = quote.textContent;
+        dialog.showModal();
+        dialog.querySelector('div').scrollTop = 0;
+      });
+      dialog.querySelector('button').onclick = () => dialog.close();
+      dialog.addEventListener('click',e => {
+        if (e.target !== dialog) return;
+        const r=dialog.getBoundingClientRect();
+        if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+      });
+      dialog.addEventListener('close',() => {
+        document.documentElement.classList.remove('ff-review-gutter');
+        schedule();
+      });
       const reduce = matchMedia('(prefers-reduced-motion: reduce)');
       let current = 0, timer, hovered = false, drag = null, animation;
 
       function schedule() {
         clearTimeout(timer);
-        if (!hovered && !drag && reviews.length > 1) timer = setTimeout(() => show(1), 6000);
+        if (!dialog.open && !hovered && !drag && reviews.length > 1) timer = setTimeout(() => show(1), 6000);
       }
       function show(step, swipe = false) {
         current = (current + step + reviews.length) % reviews.length;
@@ -19,6 +59,7 @@
         quote.textContent = review.quote;
         author.textContent = review.author;
         course.textContent = review.course;
+        measure();
         counter.textContent = review.num + ' / ' + review.total;
         progress.style.width = (100 * review.num / review.total) + '%';
         animation?.cancel();

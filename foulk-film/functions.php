@@ -81,10 +81,10 @@ function ff_render(){
  $logo=$v['logo']?:get_theme_file_uri('foulk.svg');
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.0.0');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.0.0');
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.0.1');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.0.1');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.0.0',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.0.1',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
@@ -110,7 +110,18 @@ function ff_render(){
   }
   $s=strtr($s,['{{axes}}'=>$axes,'{{faq}}'=>$faq,'{{cfg}}'=>ff_json($cfg)]);
  }else{
-  $s=preg_replace_callback('~\{\{cards\}\}(.*?)\{\{endcards\}\}~s',function($m)use($open){$html='';foreach($open as $id=>$c){$c['detail']=ff_program_url($id);$html.=($html?'<div style="height:24px"></div>':'').ff_text($m[1],$c);}return $html;},$s);
+  $s=preg_replace_callback('~\{\{cards\}\}(.*?)\{\{endcards\}\}~s',function($m)use($open){
+   $html='';
+   foreach($open as $id=>$c){
+    $c['detail']=ff_program_url($id);
+    $card=$m[1];
+    if(!empty($c['website'])){
+     $card=str_replace('<span>{{teacher}}</span>','<a class="ff-teacher-link" href="{{website}}" target="_blank" rel="noopener noreferrer">{{teacher}}</a>',$card);
+    }
+    $html.=($html?'<div style="height:24px"></div>':'').ff_text($card,$c);
+   }
+   return $html;
+  },$s);
   foreach(['msg1','msg2','msg3'] as $k)$s=str_replace('{{'.$k.'}}',ff_json($v[$k]),$s);
   $s=str_replace('{{review_script}}',ff_read('reviews.tpl'),$s);
   $reviews=ff_reviews();foreach($reviews as $i=>&$r){$r['num']=$i+1;$r['total']=count($reviews);}unset($r);

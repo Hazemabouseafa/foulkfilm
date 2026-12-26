@@ -14,7 +14,7 @@
  const standalone=document.createElement('section')
  standalone.className='ff-world-alone px-5 py-16'
  const defaults=new Map(Array.from(document.querySelectorAll('img.ff-brand-image'),i=>[i,i.src]))
- const controls='#top a[href="#courses"],#courses article a,#ff .cta,#ff #ffDockBook,#ff .ff-btn-primary,#wlSubmit,#ff .reviews-btn'
+ const controls='#top a[href="#courses"],#courses article a:not(.ff-teacher-link),#ff .cta,#ff #ffDockBook,#ff .ff-btn-primary,#wlSubmit,#ff .reviews-btn'
  const cards='#courses article,#testimonials article,#ff .box,#ff .ff-modal,#stats .grid > div:not(:has(.globe-frame))'
  const slug=s=>String(s).replace(/["\\\n\r]/g,'')
  const url=s=>'url("'+slug(s)+'")'
