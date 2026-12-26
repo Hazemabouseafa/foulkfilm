@@ -1045,7 +1045,9 @@
       margin-bottom: 18px;
     }
     #ff .home-back {
-      display: inline-flex;
+      display: flex;
+      width: fit-content;
+      margin-right: auto;
       align-items: center;
       gap: 6px;
       padding: 6px 13px;
@@ -1594,6 +1596,7 @@
 <body>
   <div id="ff" dir="rtl" lang="ar">
     <div class="wrap">
+      <a class="home-back" href="{{home}}" data-home-link="true">{{M1}}</a>
       <div class="page-head">
         <div class="page-head-stack">
           <h1><span class="title-line title-line--top">{{M2}}</span><span class="title-line title-line--mid">{{M3}}</span><span class="title-line title-line--accent">{{M4}}</span></h1>

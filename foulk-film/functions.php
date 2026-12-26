@@ -58,7 +58,7 @@ function ff_first_paint(){
 function ff_teacher_photo($v){
  $url=trim($v['photo']??'');
  if(!$url){
-  return trim($v['teacher']??'')==='علي حجازي'?get_theme_file_uri('ali-hegazy.webp'):'';
+  return trim($v['teacher']??'')==='علي حجازي'?get_theme_file_uri('ali-hegazy-clean.webp'):'';
  }
  // A pasted WordPress thumbnail URL may refer to a larger attachment.
  $original=preg_replace('~-\d+x\d+(?=\.[a-z0-9]+$)~i','',$url);
