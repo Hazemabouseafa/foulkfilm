@@ -767,8 +767,6 @@
     #ff .faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
     #ff .faq details:last-child { border-bottom: 0; }
     #ff .faq summary { cursor: pointer; font-weight: 700; font-size: 0.94rem; list-style: none; }
-    #ff .faq summary::before { content: "+ "; color: var(--teal); font-weight: 800; margin-left: 6px; }
-    #ff .faq details[open] summary::before { content: "− "; }
     #ff .faq p { margin: 7px 0 0; color: var(--muted); font-size: 0.89rem; }
 
     /* الفوتر */
@@ -1733,9 +1731,9 @@
           <div class="cal-box" id="ffCalS" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(20,20,20,0.12);">
             <div class="cal-stripe" aria-hidden="true"></div>
             <div class="cal-head">
-              <button type="button" class="cal-nav" id="ffCalPrev" aria-label="الشهر السابق">▸</button>
+              <button type="button" class="cal-nav" id="ffCalPrev" aria-label="الشهر السابق"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
               <span class="cal-month" id="ffCalMonth">نوفمبر 2026</span>
-              <button type="button" class="cal-nav" id="ffCalNext" aria-label="الشهر التالي">◂</button>
+              <button type="button" class="cal-nav" id="ffCalNext" aria-label="الشهر التالي"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg></button>
             </div>
             <div class="cal-grid" id="ffCalGrid"></div>
             <div class="cal-legend">
@@ -1865,7 +1863,7 @@ document.querySelector('#ffExtraSession span').textContent=cfg.show.dow+'، '+cf
         const firstDow = new Date(m.year, m.month, 1).getDay(); // 0=Sun..6=Sat
         const offset = (firstDow + 1) % 7; // Sat..Fri
 
-        let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+        let html = dows.map((d,i)=>'<div class="cal-dow" aria-label="'+d+'"><span>'+d+'</span><b aria-hidden="true">'+'سحنثرخج'[i]+'</b></div>').join("");
         for (let i = 0; i < offset; i++) html += `<div></div>`;
         for (let day = 1; day <= m.days; day++) {
           const iso = `${m.year}-${String(m.month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -1879,7 +1877,7 @@ document.querySelector('#ffExtraSession span').textContent=cfg.show.dow+'، '+cf
             isSelected ? "is-selected" : ""
           ].filter(Boolean).join(" ");
           const dowName = dows[(offset + day - 1) % 7];
-          const clickable = session || isExtra ? "data-clickable='1'" : "";
+          const clickable = session || isExtra ? "data-clickable='1'" : "disabled";
           html += `<button type="button" class="${cls}" data-date="${iso}" ${clickable} title="${dowName} ${day} ${m.title}">${day}</button>`;
         }
         const grid = document.getElementById("ffCalGrid");
@@ -1923,7 +1921,7 @@ document.querySelector('#ffExtraSession span').textContent=cfg.show.dow+'، '+cf
       cohortBtn.addEventListener("click", () => {
         const expanded = cohortBtn.getAttribute("aria-expanded") === "true";
         cohortBtn.setAttribute("aria-expanded", String(!expanded));
-        document.getElementById("ffSchedule").scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("ffSchedule").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
       });
 
 

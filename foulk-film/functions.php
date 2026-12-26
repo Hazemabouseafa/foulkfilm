@@ -36,6 +36,25 @@ function ff_config($v){
  $ss=[];foreach(ff_lines($v['sessions']) as $i=>$d)$ss[]=$slot($d)+['num'=>$i+1];
  return ['cohort'=>$v['cohort'],'open'=>ff_open($v),'auto'=>$v['mode']==='auto','deadline'=>ff_at($v['deadline'])->format('c'),'totalSeats'=>(int)$v['total'],'takenSeats'=>(int)$v['taken'],'home'=>home_url('/'),'whatsapp'=>$v['wa'],'prices'=>['eg'=>['value'=>$v['eg'],'note'=>$v['egNote'],'url'=>$v['egUrl']],'intl'=>['value'=>$v['usd'],'note'=>$v['intlNote'],'url'=>$v['intlUrl']]],'sessions'=>$ss,'show'=>$slot($v['demo']),'demo'=>$v['demo']];
 }
+function ff_first_paint(){
+ ?>
+ <script>
+ if(performance.getEntriesByType('navigation')[0]?.type==='reload'){
+   if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+   const restore=history.scrollRestoration;
+   history.scrollRestoration='manual';
+   addEventListener('pageshow',()=>{
+     scrollTo({top:0,left:0,behavior:'instant'});
+     requestAnimationFrame(()=>{history.scrollRestoration=restore});
+   },{once:true});
+ }
+ </script>
+ <?php
+ foreach([400,700] as $weight){
+  $font=get_theme_file_uri("fonts/ibm-plex-sans-arabic-arabic-$weight-normal.woff2");
+  echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="'.esc_url($font).'">';
+ }
+}
 function ff_render(){
  $v=ff_site();$courses=ff_courses();$route=get_query_var('ff_document');$guide=$route==='guide'||isset($_GET['foulk_guide']);$key=$route?'masterclass':sanitize_key($_GET['foulk_guide']??$_GET['foulk_course']??'');
  $detail=isset($courses[$key]);$open=[];
@@ -44,14 +63,13 @@ function ff_render(){
  $tpl=$detail?($guide?'G':'M'):($open&&$v['layout']==='A'?'A':'B');
  $s=str_replace('{{site_footer}}',ff_read('footer.tpl'),ff_read($tpl.'.tpl'));$v['home']=home_url('/');$v['open']=$open?'true':'false';
  ff_analytics_client($detail?($guide?'guide':$key):'home',$detail&&ff_open($v));
- $logo=$v['logo']?:get_theme_file_uri('foulk-logo.png');
+ $logo=$v['logo']?:get_theme_file_uri('foulk-web.png');
  $zoom=$v['logo']?'none':'scale(1.85)';
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;transform:'.$zoom.';pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.15.0');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'1.15.0');
- wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',true);
- wp_enqueue_script('ff-trigger',get_theme_file_uri('ScrollTrigger.js'),['ff-gsap'],'3.13.0',true);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),['ff-trigger'],'1.15.0',true);
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.16.0');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'1.16.0');
+ if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'1.16.0',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
@@ -81,6 +99,7 @@ function ff_render(){
   $s=strtr($s,['{{reviews}}'=>ff_json($reviews),'{{endpoint}}'=>ff_json(rest_url('foulk/v1/waitlist')),'{{subtitle}}'=>ff_json($open?$v['available']:$v['none']),'{{countries}}'=>ff_json(ff_lines($v['countries']))]);
  }
  $s=ff_text($s,$v);
+ add_action('wp_head','ff_first_paint',0);
  ob_start();wp_head();$head=ob_get_clean();
  ob_start();wp_footer();$foot=ob_get_clean();
  echo str_replace(['</head>','</body>'],[$head.'</head>',$foot.'</body>'],$s);

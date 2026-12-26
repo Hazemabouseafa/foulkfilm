@@ -724,8 +724,6 @@
     #ff .faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
     #ff .faq details:last-child { border-bottom: 0; }
     #ff .faq summary { cursor: pointer; font-weight: 700; font-size: 0.94rem; list-style: none; }
-    #ff .faq summary::before { content: "+ "; color: var(--teal); font-weight: 800; margin-left: 6px; }
-    #ff .faq details[open] summary::before { content: "− "; }
     #ff .faq p { margin: 7px 0 0; color: var(--muted); font-size: 0.89rem; }
 
     /* الفوتر */
@@ -1692,9 +1690,9 @@
             <div class="cal-box">
               <div class="cal-stripe" aria-hidden="true"></div>
               <div class="cal-head">
-                <button type="button" class="cal-nav" id="ffCalPrev" aria-label="الشهر السابق">▸</button>
+                <button type="button" class="cal-nav" id="ffCalPrev" aria-label="الشهر السابق"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
                 <span class="cal-month" id="ffCalMonth">يناير 2027</span>
-                <button type="button" class="cal-nav" id="ffCalNext" aria-label="الشهر التالي">◂</button>
+                <button type="button" class="cal-nav" id="ffCalNext" aria-label="الشهر التالي"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg></button>
               </div>
               <div class="cal-grid" id="ffCalGrid"></div>
               <div class="cal-legend">
@@ -1738,7 +1736,7 @@
           <div class="ff-modal-title-wrap">
             <h4 id="ffModalTitle">{{Mnew5}}</h4>
           </div>
-          <button type="button" class="ff-modal-close" id="ffModalClose" aria-label="إغلاق">×</button>
+          <button type="button" class="ff-modal-close" id="ffModalClose" aria-label="إغلاق"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
         </div>
 
         <div class="ff-modal-body">
@@ -1811,7 +1809,7 @@
       cohortBtn.addEventListener("click", () => {
         const expanded = cohortBtn.getAttribute("aria-expanded") === "true";
         cohortBtn.setAttribute("aria-expanded", String(!expanded));
-        buyBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        buyBox.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
         buyBox.style.boxShadow = "0 0 0 2px var(--teal)";
         setTimeout(() => { buyBox.style.boxShadow = ""; }, 900);
       });
@@ -1848,13 +1846,16 @@
         backdrop.classList.add("is-open");
         backdrop.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
-        modalClose.focus();
+        backdrop.querySelector(".ff-modal-body").scrollTop=0;
+        for(const child of root.children)if(child!==backdrop)child.inert=true;
+        modalClose.focus({preventScroll:true});
       }
 
       function closeRegModal() {
         backdrop.classList.remove("is-open");
         backdrop.setAttribute("aria-hidden", "true");
         document.body.style.overflow = "";
+        for(const child of root.children)child.inert=false;
         (returnTo || bookBtn).focus({preventScroll:true});
       }
 
@@ -1865,6 +1866,12 @@
         if (e.target === backdrop) closeRegModal();
       });
       document.addEventListener("keydown", (e) => {
+        if (e.key === "Tab" && backdrop.classList.contains("is-open")) {
+          const controls=backdrop.querySelectorAll("button:not(:disabled),input:not(:disabled),a[href]");
+          const first=controls[0],last=controls[controls.length-1];
+          if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus()}
+          else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus()}
+        }
         if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeRegModal();
       });
 
@@ -1901,6 +1908,7 @@ function renderCalendar(){
  const day=month+'-'+String(i).padStart(2,'0'),b=document.createElement('button')
  b.type='button';b.textContent=i;b.className='cal-day'+(sessionDates.includes(day)?' is-session':'')+(cfg.demo===day?' is-demo':'')+(cfg.deadline.startsWith(day)?' is-deadline':'')+(selected===day?' is-selected':'')
  if(sessionDates.includes(day)||day===cfg.demo||cfg.deadline.startsWith(day))b.onclick=()=>{selected=day;renderCalendar()}
+ b.disabled=!b.onclick;b.setAttribute('aria-label',i+' '+document.getElementById('ffCalMonth').textContent);b.setAttribute('aria-pressed',String(selected===day));
  grid.append(b)
  }
  const info=document.getElementById('ffCalInfo'),s=cfg.sessions.find(x=>x.date===selected),deadline=!s&&selected!==cfg.demo

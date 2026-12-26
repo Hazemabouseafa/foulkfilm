@@ -29,7 +29,7 @@
   #top > section:first-child {padding-block:6.5rem 4rem}
 }
 /* The dock returns to normal flow just before the footer. */
-html:has(#ffDock){scroll-padding:6px 0 calc(80px + env(safe-area-inset-bottom))}
+html:has(#ffDock){scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 body:has(#ffDock),#ff:has(#ffDock){overflow-x:clip}
 #ff .ff-reading{
  position:sticky;z-index:90;bottom:0;
@@ -139,3 +139,73 @@ body .ff-mast,#ff .wrap .topbar{
 .ff-optional{display:grid;gap:14px;font-weight:600;font-size:14px}
 .ff-optional input,.ff-optional textarea{display:block;width:100%;margin-top:6px;padding:9px 12px;font-weight:400;background:white;border:1px solid #14291d38;border-radius:10px}
 @media(max-width:680px){html{--nav-height:60px}}
+html{scroll-padding-top:calc(var(--nav-height) + 10px)}
+.ff-wordmark,.ff-foot-brand,#ff .logo{overflow:clip}
+:where(a,button,summary,select,input,textarea):focus-visible{outline:3px solid #126c56;outline-offset:3px}
+#ff .faq summary{list-style:none;min-height:48px;display:flex;align-items:center;text-align:start}
+#ff .faq summary::marker{content:""}
+#ff .faq summary::-webkit-details-marker{display:none}
+#ff .faq details summary::before,#ff .faq details summary::after{content:none}
+#ff .faq details[open] summary{color:#126c56}
+#ff .cal-nav,#ff .ff-modal-close,#testiPrev,#testiNext{
+ display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;line-height:1;box-sizing:border-box
+}
+#testiCounter{direction:ltr;unicode-bidi:isolate}
+#ff .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+#ff .cal-day{padding:0;min-width:0}
+#ff .cal-day:disabled{opacity:1;-webkit-text-fill-color:currentColor;cursor:default}
+#ff .cal-dow b{display:none}
+#ff .ff-modal-backdrop{padding:12px}
+#ff .ff-modal{display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
+#ff .ff-modal-head{align-items:center;flex:none}
+#ff .ff-modal-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#ff .ff-ack input{width:20px;height:20px;flex-shrink:0}
+#ff .ff-btn-primary,#ff .ff-tier-btn{min-height:48px}
+#ff :is(.layout,.rail,.main,.box,.speaker-site-text,.speaker-card>div,.day-topics){box-sizing:border-box;min-width:0;max-width:100%}
+#ff .speaker-photo{max-width:100%}
+@media(max-width:820px){
+ #ff .cal-day.is-deadline{width:min(40px,100%);height:auto;aspect-ratio:1;align-self:center}
+ #ff .cal-day:not(.is-deadline){height:40px}
+ #ff .home-back,#ff .cohort-toggle,#ff .rg button,#ff .mini-tz select{min-height:44px}
+}
+@media(max-width:767px){
+ #top .hero-title{text-align:center;text-wrap:balance}
+ #top .hero-title .hero-line:first-child{transform:none;margin-bottom:6px}
+ #top .hero-title+p{text-wrap:pretty;color:#545454}
+ #courses article .text-left{align-items:flex-start;text-align:right}
+ #courses article .bg-neutral-50>div{flex-direction:column;align-items:flex-start;gap:4px}
+ #courses article .mt-auto{gap:16px;align-items:stretch;flex-direction:column}
+ #courses article .mt-auto a{justify-content:center;text-align:center;width:100%}
+ #stats .grid:has(.globe-frame){grid-template-columns:minmax(0,1fr)}
+ #stats .globe-frame{width:min(248px,100%);height:auto;aspect-ratio:1;margin-inline:auto}
+ #waitlistForm :is(input:not([type=radio]),select,textarea),#ff .mini-tz select{font-size:16px;text-align:right;min-height:44px;max-width:100%}
+ #countryToggle,#waitlistToggle,#ff .cta{min-height:44px}
+ #ff .wrap{padding-inline:16px;padding-top:calc(var(--nav-height) + 18px)}
+ #ff .wrap .topbar{padding-inline:16px}
+ #ff .box{padding:20px 16px}
+ #ff .box #ffSchedule{padding:20px 0 0;border:0;box-shadow:none;border-top:1px solid #14291d22;border-radius:0}
+ #ff .page-head,#ff .box,#ff .speaker-card{text-align:right}
+ #ff .box h3,#ff .page-head h1,#ff .title-line{text-wrap:balance;white-space:normal}
+ #ff .buy-meta,#ff .buy-meta-items,#ff .summary-pills{flex-wrap:wrap}
+ #ff .cd-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #ff .cal-grid{gap:3px}
+ #ff .cal-dow span{display:none}
+ #ff .cal-dow b{display:inline}
+ #ff .ff-modal-head{padding:12px 16px;gap:8px}
+ #ff .ff-modal-head h4{font-size:17px}
+ #ff .ff-modal-body{padding:16px}
+ #ff .ff-tier-btn{padding:12px;gap:8px}
+ #ff .ff-ack{align-items:flex-start}
+ #ff .ff-ack input{margin-block:2px}
+}
+@media(max-width:650px){
+ #ff .speaker-card,#ff .rules-grid{grid-template-columns:minmax(0,1fr)}
+ #courses article .clapper-line+div,#testimonials article{padding:20px}
+}
+@media(max-width:359px){
+ #ff .wrap{padding-inline:12px}
+ #ff .box{padding-inline:12px}
+ #ff .ff-modal-body{padding:12px}
+ #ff .ff-tier-btn{flex-wrap:wrap}
+ #top .hero-title{font-size:46px}
+}

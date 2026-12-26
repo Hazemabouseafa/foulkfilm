@@ -1,13 +1,13 @@
 (() => {
  const dock=document.getElementById('ffDock')
  if(dock){
-  const bar=dock.parentNode,book=document.getElementById('ffBook'),line=document.getElementById('ffProg')
+  const nav=document.querySelector('#ff .topbar'),bar=dock.parentNode,book=document.getElementById('ffBook'),line=document.getElementById('ffProg')
   let pending=false,shown=false
   function update(){
    pending=false
    const range=document.documentElement.scrollHeight-innerHeight
    const pct=range>0?Math.min(1,Math.max(0,scrollY/range)):0
-   const visible=book.getBoundingClientRect().bottom<=document.querySelector("#ff .topbar").offsetHeight
+   const visible=book.getBoundingClientRect().bottom<=nav.offsetHeight
    line.style.transform='scaleX('+pct+')'
    if(shown===visible)return
    shown=visible
@@ -20,29 +20,26 @@
   for(const type of ['scroll','resize','pageshow','load'])window.addEventListener(type,refresh,{passive:true})
   if(window.ResizeObserver)new ResizeObserver(refresh).observe(document.body)
  }
- if(!window.gsap||!window.ScrollTrigger)return
- gsap.registerPlugin(ScrollTrigger)
- const mm=gsap.matchMedia()
- mm.add('(prefers-reduced-motion: no-preference)',()=>{
-  const items=gsap.utils.toArray('#courses > div > .text-center, #courses article, #stats > div > .text-center:not(.grid), #stats > div > div:has(.globe-frame), #testimonials > div > .text-center, #testimonials article, #ff .main > section')
-  items.forEach(item=>{
-   const rect=item.getBoundingClientRect()
-   if(!rect.height||rect.top<innerHeight*.92)return
-   gsap.from(item,{y:32,opacity:.12,duration:.7,ease:'power3.out',clearProps:'opacity,transform',
-    scrollTrigger:{trigger:item,start:'top 97%',once:true}})
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ if(window.IntersectionObserver && Element.prototype.animate){
+  const observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting,boundingClientRect} of entries){
+    if(!isIntersecting)continue
+    observer.unobserve(target)
+    if(!reduce.matches && boundingClientRect.top>innerHeight*.62)
+     target.animate([{opacity:.68,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
+      {duration:420,easing:'cubic-bezier(.22,.75,.22,1)'})
+   }
   })
-  const resetCounters=countStats()
+  document.querySelectorAll('#courses article,#stats > div > .text-center:not(.grid),#testimonials article,#ff .main > section').forEach(el=>observer.observe(el))
+ }
+ if(!window.gsap||!document.getElementById('stats'))return
+ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
+  const reset=countStats()
   const frame=document.querySelector('.globe-frame')
   const stop=frame&&spinGlobe(frame)
-  return ()=>{resetCounters?.();stop?.()}
+  return ()=>{reset?.();stop?.()}
  })
- // Recalculate triggers after the webfont settles and after expandable panels change height.
- let timer
- const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>ScrollTrigger.refresh(),120)}
- document.fonts?.ready.then(refresh)
- document.addEventListener('toggle',refresh,true)
- document.getElementById('waitlistToggle')?.addEventListener('click',refresh)
- document.getElementById('countryToggle')?.addEventListener('click',refresh)
 
  function countStats(){
   const grid=document.querySelector('#stats > div > .grid')

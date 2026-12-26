@@ -40,7 +40,7 @@ function ff_event_location($zone){
 function ff_analytics_client($page,$open){
  if(current_user_can('manage_options'))return;
  $config=['endpoint'=>rest_url('foulk/v1/event'),'page'=>$page,'open'=>$open,'master'=>ff_program_url('masterclass'),'nonce'=>wp_create_nonce('wp_rest')];
- wp_enqueue_script('ff-analytics',get_theme_file_uri('analytics.js'),[],'1.15.0',true);
+ wp_enqueue_script('ff-analytics',get_theme_file_uri('analytics.js'),[],'1.16.0',['in_footer'=>true,'strategy'=>'defer']);
  wp_add_inline_script('ff-analytics','window.ffAnalytics='.ff_json($config).';','before');
 }
 add_action('rest_api_init',function(){
