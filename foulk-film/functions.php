@@ -47,10 +47,10 @@ function ff_render(){
  $logo=$v['logo']?:get_theme_file_uri('foulk-logo.png');
  $zoom=$v['logo']?'none':'scale(1.85)';
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;transform:'.$zoom.';pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),[],'1.13.0');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),[],'1.14.0');
  wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',true);
  wp_enqueue_script('ff-trigger',get_theme_file_uri('ScrollTrigger.js'),['ff-gsap'],'3.13.0',true);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),['ff-trigger'],'1.12.0',true);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),['ff-trigger'],'1.14.0',true);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
