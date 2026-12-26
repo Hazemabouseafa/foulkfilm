@@ -164,7 +164,7 @@
     <section class="relative min-h-screen w-full flex flex-col items-center justify-center px-5 pt-28 pb-16 overflow-hidden">
       <div class="relative z-10 max-w-3xl w-full mx-auto text-center flex flex-col items-center">
         <h1 class="hero-title font-display text-[54px] sm:text-[80px] md:text-[102px] tracking-[-0.025em] leading-[1.05] text-ink mb-8">
-          <span class="hero-line font-bold text-ink/90 text-[0.76em] translate-y-4 sm:translate-y-6 mb-2 sm:mb-3">{{B6}}</span>
+          <span class="hero-line font-bold text-[0.76em] translate-y-4 sm:translate-y-6 mb-2 sm:mb-3">{{B6}}</span>
           <span class="hero-line font-bold mb-1 sm:mb-1.5">{{B7}}</span>
           <span class="hero-line mt-1.5 sm:mt-2.5">
             <span class="accent-word">{{B8}}</span>

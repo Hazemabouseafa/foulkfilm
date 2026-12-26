@@ -63,13 +63,13 @@ function ff_render(){
  $tpl=$detail?($guide?'G':'M'):($open&&$v['layout']==='A'?'A':'B');
  $s=str_replace('{{site_footer}}',ff_read('footer.tpl'),ff_read($tpl.'.tpl'));$v['home']=home_url('/');$v['open']=$open?'true':'false';
  ff_analytics_client($detail?($guide?'guide':$key):'home',$detail&&ff_open($v));
- $logo=$v['logo']?:get_theme_file_uri('foulk-web.png');
- $zoom=$v['logo']?'none':'scale(1.85)';
- $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;transform:'.$zoom.';pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.16.0');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'1.16.0');
+ $logo=$v['logo']?:get_theme_file_uri('foulk.svg');
+
+ $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.16.1');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'1.16.1');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'1.16.0',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'1.16.1',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
