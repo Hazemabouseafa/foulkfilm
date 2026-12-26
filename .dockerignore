@@ -1,0 +1,6 @@
+*
+!foulk-film/
+!foulk-film/**
+!deploy/
+!deploy/start.sh
+

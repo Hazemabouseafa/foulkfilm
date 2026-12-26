@@ -1,0 +1,9 @@
+.env*
+!.env.example
+*.sqlite*
+*.log
+wp-config.php
+uploads/
+node_modules/
+.DS_Store
+

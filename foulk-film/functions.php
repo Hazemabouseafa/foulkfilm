@@ -1,0 +1,109 @@
+<?php
+defined('ABSPATH')||exit;
+require_once __DIR__.'/display.php';
+require_once __DIR__.'/routes.php';
+require_once __DIR__.'/analytics.php';
+function ff_read($name){return file_get_contents(__DIR__.'/'.$name);}
+function ff_schema(){static $s; return $s??=json_decode(ff_read('data.json'),true);}
+function ff_site(){return array_replace(ff_schema()['values'],get_option('foulk_site',[]));}
+function ff_courses(){return get_option('foulk_courses',['masterclass'=>[]]);}
+function ff_reviews(){return get_option('foulk_reviews',json_decode(ff_read('reviews.json'),true));}
+add_action('after_setup_theme',function(){
+ if(get_option('ff_drive_v48'))return;
+ $old=json_decode(ff_read('previous.json'),true);
+ $upgrade=function($row)use($old){
+  foreach($old as $key=>$value)if(isset($row[$key])&&$row[$key]===$value)unset($row[$key]);
+  return $row;
+ };
+ $site=get_option('foulk_site',[]);$courses=ff_courses();
+ if($site)update_option('foulk_site',$upgrade($site));
+ if(isset($courses['masterclass'])){$courses['masterclass']=$upgrade($courses['masterclass']);update_option('foulk_courses',$courses);}
+ update_option('ff_drive_v48',1);
+});
+function ff_at($t){return new DateTimeImmutable($t,new DateTimeZone('Africa/Cairo'));}
+function ff_open($v){
+ if($v['taken']>=$v['total'])return false;
+ if($v['mode']==='auto')return time()>=ff_at($v['start'])->getTimestamp()&&time()<ff_at($v['deadline'])->getTimestamp();
+ return $v['mode']==='open';
+}
+function ff_lines($v){return array_values(array_filter(array_map('trim',explode("\n",$v)),'strlen'));}
+function ff_json($v){return wp_json_encode($v,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);}
+function ff_text($s,$v){
+ return preg_replace_callback('/\{\{(\w+)\}\}/',fn($m)=>esc_attr($v[$m[1]]??''),$s);
+}
+function ff_config($v){
+ $slot=function($d)use($v){return ['date'=>$d,'start'=>ff_at("$d ".$v['from'])->format('c'),'end'=>ff_at("$d ".$v['to'])->format('c')];};
+ $ss=[];foreach(ff_lines($v['sessions']) as $i=>$d)$ss[]=$slot($d)+['num'=>$i+1];
+ return ['cohort'=>$v['cohort'],'open'=>ff_open($v),'auto'=>$v['mode']==='auto','deadline'=>ff_at($v['deadline'])->format('c'),'totalSeats'=>(int)$v['total'],'takenSeats'=>(int)$v['taken'],'home'=>home_url('/'),'whatsapp'=>$v['wa'],'prices'=>['eg'=>['value'=>$v['eg'],'note'=>$v['egNote'],'url'=>$v['egUrl']],'intl'=>['value'=>$v['usd'],'note'=>$v['intlNote'],'url'=>$v['intlUrl']]],'sessions'=>$ss,'show'=>$slot($v['demo']),'demo'=>$v['demo']];
+}
+function ff_render(){
+ $v=ff_site();$courses=ff_courses();$route=get_query_var('ff_document');$guide=$route==='guide'||isset($_GET['foulk_guide']);$key=$route?'masterclass':sanitize_key($_GET['foulk_guide']??$_GET['foulk_course']??'');
+ $detail=isset($courses[$key]);$open=[];
+ foreach($courses as $id=>$c){$course=array_replace($v,$c);if(ff_open($course))$open[$id]=ff_display($course);}
+ $v=ff_display($detail?array_replace($v,$courses[$key]):$v);
+ $tpl=$detail?($guide?'G':'M'):($open&&$v['layout']==='A'?'A':'B');
+ $s=str_replace('{{site_footer}}',ff_read('footer.tpl'),ff_read($tpl.'.tpl'));$v['home']=home_url('/');$v['open']=$open?'true':'false';
+ ff_analytics_client($detail?($guide?'guide':$key):'home',$detail&&ff_open($v));
+ $logo=$v['logo']?:get_theme_file_uri('foulk-logo.png');
+ $zoom=$v['logo']?'none':'scale(1.85)';
+ $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;transform:'.$zoom.';pointer-events:none" src="'.esc_url($logo).'">',$s);
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),[],'1.13.0');
+ wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',true);
+ wp_enqueue_script('ff-trigger',get_theme_file_uri('ScrollTrigger.js'),['ff-gsap'],'3.13.0',true);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),['ff-trigger'],'1.12.0',true);
+ if($detail){
+  if(!ff_open($v)){
+   $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
+   if(!$guide)$s=str_replace('</head>','<style>#ffBuy .cd-title,#ffBuy .cd-grid,#ffBuy .buy-meta-items{display:none}</style></head>',$s);
+  }
+  $s=preg_replace_callback('~\{\{photo\}\}(.*?)\{\{endphoto\}\}~s',fn($m)=>$v['photo']?esc_url($v['photo']):$m[1],$s);
+  $axes='';foreach(ff_lines($v['axes']) as $t)$axes.='<li>'.esc_html($t).'</li>';
+  $faq='';foreach(ff_lines($v['faq']) as $t){[$q,$a]=array_pad(explode('|',$t,2),2,'');$faq.='<details><summary>'.esc_html(trim($q)).'</summary><p>'.esc_html(trim($a)).'</p></details>';}
+  $cfg=ff_config($v);
+  $cfg['cohort']=preg_replace('/^الدورة\s+/u','',$v['cohort']);
+  if($guide){
+   $lessons=ff_lines($v['lessons']);
+   foreach($cfg['sessions'] as $i=>&$slot){
+    $topics=array_map('trim',explode('|',$lessons[$i]??''));
+    $slot['title']=esc_html(array_shift($topics)?:'المحاضرة '.($i+1));
+    $slot['topics']=array_map('esc_html',$topics);
+   }unset($slot);
+   $cfg['show']+=['title'=>esc_html($v['extraTitle']),'topics'=>[esc_html($v['extraTopic'])]];
+   unset($cfg['prices'],$cfg['takenSeats'],$cfg['totalSeats']);
+  }
+  $s=strtr($s,['{{axes}}'=>$axes,'{{faq}}'=>$faq,'{{cfg}}'=>ff_json($cfg)]);
+ }else{
+  $s=preg_replace_callback('~\{\{cards\}\}(.*?)\{\{endcards\}\}~s',function($m)use($open){$html='';foreach($open as $id=>$c){$c['detail']=ff_program_url($id);$html.=($html?'<div style="height:24px"></div>':'').ff_text($m[1],$c);}return $html;},$s);
+  foreach(['msg1','msg2','msg3'] as $k)$s=str_replace('{{'.$k.'}}',ff_json($v[$k]),$s);
+  $s=str_replace('{{review_script}}',ff_read('reviews.tpl'),$s);
+  $reviews=ff_reviews();foreach($reviews as $i=>&$r){$r['num']=$i+1;$r['total']=count($reviews);}unset($r);
+  $s=strtr($s,['{{reviews}}'=>ff_json($reviews),'{{endpoint}}'=>ff_json(rest_url('foulk/v1/waitlist')),'{{subtitle}}'=>ff_json($open?$v['available']:$v['none']),'{{countries}}'=>ff_json(ff_lines($v['countries']))]);
+ }
+ $s=ff_text($s,$v);
+ ob_start();wp_head();$head=ob_get_clean();
+ ob_start();wp_footer();$foot=ob_get_clean();
+ echo str_replace(['</head>','</body>'],[$head.'</head>',$foot.'</body>'],$s);
+}
+add_filter('show_admin_bar','__return_false');
+add_action('after_setup_theme',function(){remove_action('wp_head','wp_generator');remove_action('wp_head','print_emoji_detection_script',7);});
+add_action('template_redirect',function(){
+ if(get_query_var('ff_document')||isset($_GET['foulk_course'])||isset($_GET['foulk_guide'])||is_front_page()){
+ nocache_headers();remove_action('wp_head','rel_canonical');
+ add_action('wp_enqueue_scripts',function(){foreach(['wp-block-library','global-styles','classic-theme-styles'] as $k)wp_dequeue_style($k);},999);
+ }
+},1);
+add_action('init',function(){register_post_type('ff_interest',['public'=>false,'show_ui'=>false,'supports'=>['title']]);});
+add_action('rest_api_init',function(){
+ register_rest_route('foulk/v1','/waitlist',['methods'=>'POST','permission_callback'=>'__return_true','callback'=>function($req){
+ $d=$req->get_json_params();if(!is_array($d))return new WP_Error('invalid','Invalid data',['status'=>400]);
+ foreach(['name','email','country','whatsapp'] as $k){if(!is_string($d[$k]??null)||!trim($d[$k])||strlen($d[$k])>240)return new WP_Error('invalid','Invalid field',['status'=>400]);$fields[$k]=sanitize_text_field($d[$k]);}
+ if(!is_email($fields['email'])||!preg_match('/^[+0-9٠-٩۰-۹() \-]{7,32}$/u',$fields['whatsapp']))return new WP_Error('invalid','Invalid contact',['status'=>400]);
+ $key='ff_limit_'.wp_hash($_SERVER['REMOTE_ADDR']??'');$count=(int)get_transient($key);if($count>=12)return new WP_Error('limit','Retry later',['status'=>429]);
+ set_transient($key,$count+1,60);
+ $hash=wp_hash(strtolower($fields['email']));if(!get_posts(['post_type'=>'ff_interest','post_status'=>'private','meta_key'=>'_ff_hash','meta_value'=>$hash,'numberposts'=>1])){
+ $id=wp_insert_post(['post_type'=>'ff_interest','post_status'=>'private','post_title'=>'Foulk','meta_input'=>['_ff_hash'=>$hash,'_ff_data'=>$fields]],true);
+ if(is_wp_error($id))return new WP_Error('failed','Save failed',['status'=>500]);}
+ return ['success'=>true];
+ }]);
+});
+if(is_admin())require __DIR__.'/admin.php';
