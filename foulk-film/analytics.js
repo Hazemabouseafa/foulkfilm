@@ -10,8 +10,9 @@
    localStorage.setItem('ff_visit',visitor)
   }
  }catch{visitor=fresh()}
- function track(event){
-  const data=new URLSearchParams({visitor,event,page:config.page,_wpnonce:config.nonce})
+ function track(event,target=""){
+  const data=new URLSearchParams({visitor,event,target,page:config.page,_wpnonce:config.nonce})
+  if(event==='view'&&document.referrer)data.set('ref',new URL(document.referrer).origin)
   if(event==='view')data.set('zone',Intl.DateTimeFormat().resolvedOptions().timeZone||'')
   if(!navigator.sendBeacon?.(config.endpoint,data))fetch(config.endpoint,{method:'POST',body:data,keepalive:true}).catch(()=>{})
  }
@@ -20,7 +21,7 @@
   const link=e.target.closest('a,button')
   if(!link||link.disabled)return
   if(config.page==='home'){
-   if(link.href===config.master)track('details')
+   for(const [id,url] of Object.entries(config.links))if(link.href===url)track('details',id)
    if(link.id==='wlSubmit')track('wait_submit')
    return
   }

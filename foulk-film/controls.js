@@ -47,7 +47,7 @@
   const input=field(key);if(!input)continue
   const money=['eg','usd'].includes(key),stats=['B35','B37','B39','trainingHours'].includes(key)
   const raw=input.value.trim()
-  if(money&&!((key==='eg'?/^[\d,]+(\.\d+)?\s*ج\.م$/:/^\$[\d,]+(\.\d+)?$/).test(raw)))continue
+  if(money&&!/^(?:\$[\d,]+(?:\.\d+)?|[\d,]+(?:\.\d+)?\s*(?:ج\.م|EUR|AED|SAR|KWD|QAR|GBP|JOD))$/.test(raw))continue
   if(!money&&!/^\+?\d+$/.test(raw))continue
   const wrap=el('div','fc-counter'),title=label(input).textContent
   input.before(wrap)
@@ -66,11 +66,22 @@
   const minus=button('−',()=>adjust(-1)),plus=button('+',()=>adjust(1))
   minus.setAttribute('aria-label','تقليل '+title);plus.setAttribute('aria-label','زيادة '+title)
   wrap.append(minus,number)
-  if(money)wrap.append(el('span','fc-unit',key==='eg'?'ج.م':'USD'))
+  let currency
+  if(money){
+   currency=el('select','ff-currency')
+   currency.setAttribute('aria-label','عملة '+title)
+   const unit=raw.startsWith('$')?'USD':raw.includes('ج.م')?'EGP':raw.slice(-3)
+   for(const code of ['EGP','USD','EUR','AED','SAR','KWD','QAR','GBP','JOD'])currency.add(new Option(code,code,false,unit===code))
+   currency.onchange=sync
+   wrap.append(currency)
+  }
   wrap.append(plus)
   let prefix=raw.startsWith('+')
   function sync(){
-   if(money&&number.value!=='')input.value=(key==='eg'?Number(number.value).toLocaleString('en-US')+' ج.م':'$'+number.value)
+   if(money&&number.value!==''){
+    const unit=currency.value
+    input.value=unit==='USD'?'$'+number.value:Number(number.value).toLocaleString('en-US')+' '+(unit==='EGP'?'ج.م':unit)
+   }
    if(stats)input.value=(prefix?'+':'')+number.value
    minus.disabled=+number.value<=+number.min
    plus.disabled=!!number.max&&+number.value>=+number.max
@@ -106,7 +117,8 @@
   const input=document.getElementById(pick.dataset.target),box=el('div','fc-media')
   const img=el('img'),buttons=el('div'),fallback=el('span','dashicons dashicons-businessperson')
   img.alt=label(input).textContent;input.before(box)
-  const reset=button('استعادة الافتراضي',()=>{input.value='';render()},'fc-link')
+  const reset=button('استعادة الافتراضي',()=>{input.value='';render();notify(input)},'fc-link')
+  if(!window.wp?.media)pick.hidden=true
   const link=button('استخدام رابط صورة',()=>{input.hidden=!input.hidden;if(!input.hidden)input.focus()},'fc-link')
   buttons.append(pick,reset,link);box.append(img,fallback,buttons)
   input.hidden=true
@@ -119,11 +131,46 @@
   input.oninput=render
   pick.onclick=()=>{
    const frame=wp.media({title:'اختيار صورة',library:{type:'image'},multiple:false,button:{text:'استخدام الصورة'}})
-   frame.on('select',()=>{input.value=frame.state().get('selection').first().toJSON().url;input.hidden=true;render()})
+   frame.on('select',()=>{input.value=frame.state().get('selection').first().toJSON().url;input.hidden=true;render();notify(input)})
    frame.open()
   }
   render()
  })
+ const dates=form.querySelector('.ff-rows input[type=date]')?.closest('.ff-repeater')
+ if(dates){
+  const calendar=el('div','ff-calendar'),header=el('div','ff-line'),grid=el('div','ff-days'),month=el('strong')
+  const rows=()=>Array.from(dates.querySelectorAll('.ff-rows input[type=date]'))
+  const first=rows()[0].value
+  let cursor=first?new Date(first+'T12:00:00'):new Date()
+  cursor.setDate(1)
+  const move=n=>{cursor.setMonth(cursor.getMonth()+n);draw()}
+  header.append(button('السابق',()=>move(-1)),month,button('التالي',()=>move(1)))
+  calendar.append(header,grid,el('small','','اختر يومًا لإضافة محاضرة أو اضغط على يوم محدد لتعديل محاضرته.'))
+  dates.prepend(calendar)
+  function draw(){
+   const y=cursor.getFullYear(),m=cursor.getMonth(),pad=n=>String(n).padStart(2,'0')
+   month.textContent=cursor.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})
+   grid.replaceChildren(...Array.from('سحنثرخج',s=>el('span','',s)))
+   for(let i=0;i<(cursor.getDay()+1)%7;i++)grid.append(el('span'))
+   for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+    const date=y+'-'+pad(m+1)+'-'+pad(n)
+    const day=button(n,()=>{
+     let field=rows().find(i=>i.value===date)
+     if(!field){
+      dates.querySelector('.ff-add').click()
+      field=rows().at(-1);field.value=date;notify(field)
+     }
+     field.scrollIntoView({block:'center'});field.focus({preventScroll:true})
+    },'ff-day')
+    day.setAttribute('aria-label',date)
+    day.setAttribute('aria-pressed',String(rows().some(i=>i.value===date)))
+    grid.append(day)
+   }
+  }
+  dates.addEventListener('input',e=>{if(e.target.type==='date')draw()})
+  new MutationObserver(draw).observe(dates.querySelector('.ff-rows'),{childList:true})
+  draw()
+ }
  const countries=field('countries')
  if(countries){
   const items=new Set(countries.value.split('\n').filter(Boolean))

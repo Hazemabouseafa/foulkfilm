@@ -5,9 +5,11 @@ function ff_excel_link($c){
  return wp_nonce_url(ff_link('excel',$c),'ff_excel');
 }
 require_once __DIR__.'/contacts.php';
-function ff_export_excel(){
+function ff_export_excel($report=null){
+ if(!$report){
  check_admin_referer('ff_excel');
- if(!current_user_can('manage_options'))wp_die('غير مصرح');
+ if(!ff_access('excel'))wp_die('غير مصرح');
+ }
  if(!class_exists('ZipArchive'))wp_die('فعّل إضافة PHP Zip لتصدير Excel، أو استخدم CSV من صفحة طلبات الانتظار.');
  $file=wp_tempnam('foulk.xlsx');
  if(!$file)wp_die('تعذّر إنشاء ملف مؤقت.');
@@ -23,11 +25,11 @@ function ff_export_excel(){
   $zip->addFromString($path,'<Relationships xmlns="'.$ns.'/package/2006/relationships"><Relationship Id="rId1" Type="'.$rel.'/'.$type.'" Target="'.$target.'"/>'.$extra.'</Relationships>');
  }
  $zip->addFromString('xl/workbook.xml','<workbook xmlns="'.$main.'" xmlns:r="'.$rel.'"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>');
- ff_contacts_sheet($zip,$main,ff_export_rows());
+ ff_contacts_sheet($zip,$main,$report?:ff_export_rows(),!!$report);
  if(!$zip->close())wp_die('تعذّر تجهيز ملف Excel.');
  nocache_headers();
  header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
- header('Content-Disposition: attachment; filename="foulk-waitlist-'.wp_date('Y-m-d').'.xlsx"');
+ header('Content-Disposition: attachment; filename="foulk-'.($report?'report':'waitlist').'-'.wp_date('Y-m-d').'.xlsx"');
  readfile($file);exit;
 }
 

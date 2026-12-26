@@ -16,14 +16,17 @@
   }
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ if(window.ffStyle?.theme.motion==='off')return
  if(window.IntersectionObserver && Element.prototype.animate){
   const observer=new IntersectionObserver(entries=>{
    for(const {target,isIntersecting,boundingClientRect} of entries){
     if(!isIntersecting)continue
     observer.unobserve(target)
-    if(!reduce.matches && boundingClientRect.top>innerHeight*.62)
-     target.animate([{opacity:.68,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
-      {duration:420,easing:'cubic-bezier(.22,.75,.22,1)'})
+    const d=window.ffStyle?.theme||{}
+    const transform=d.motion==='fade'?'none':d.motion==='zoom'?'scale('+(1-(d.strength??12)/300)+')':'translateY('+(d.strength??12)+'px)'
+    if(!reduce.matches && d.motion!=='off' && boundingClientRect.top>innerHeight*.62)
+     target.animate([{opacity:.68,transform},{opacity:1,transform:'none'}],
+      {duration:+d.speed||420,easing:'cubic-bezier(.22,.75,.22,1)'})
    }
   })
   document.querySelectorAll('#courses article,#stats > div > .text-center:not(.grid),#testimonials article,#ff .main > section').forEach(el=>observer.observe(el))

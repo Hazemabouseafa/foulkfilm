@@ -66,6 +66,7 @@ function ff_editor($g,$v){
   foreach($keys as $k){
    [$label,$type]=ff_schema()['fields'][$g][$k];$val=$v[$k];
    if(in_array($k,['axes','sessions','faq'],true)){ff_repeat($k,$v);continue;}
+   if($k==='cohort'&&!current_user_can('manage_options'))continue;
    if($k==='cohort')$val=preg_replace('/^الدورة\s*/u','',$val);
    $att=' id="field-'.$k.'" name="v['.$k.']" ';
    if(in_array($type,['url','image','time','date','datetime-local','email','number'],true)||in_array($k,['B35','B37','B39','trainingHours','tax','usd'],true))$att.=' dir="ltr"';

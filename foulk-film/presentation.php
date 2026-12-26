@@ -1,0 +1,41 @@
+<?php
+defined('ABSPATH')||exit;
+function ff_staff(){
+ return current_user_can('manage_options')||current_user_can('ff_content')||current_user_can('ff_registration');
+}
+add_action('init',function(){
+ foreach(['ff_content'=>'محرر فُلك','ff_registration'=>'مسؤول التسجيل'] as $role=>$label){
+  if(!get_role($role))add_role($role,$label,['read'=>true,$role=>true]);
+ }
+});
+function ff_paths(){return get_option('ff_paths',[]);}
+function ff_path($id,$guide=false){
+ $p=ff_paths()[$id]??[];
+ return $guide?($p['guide']??''):($p['slug']??'');
+}
+function ff_presentation($html,$v,$key,$guide){
+ $settings=get_option('ff_settings',[]);
+ if(!empty($settings['maintenance'])&&!ff_staff()){
+  status_header(503);nocache_headers();header('Retry-After: 3600');
+  echo '<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فُلك فيلم</title><body style="background:#fafaf8;display:grid;place-content:center;text-align:center;height:92vh;font:18px/2 sans-serif"><div><img width="76" alt="فلك فيلم" src="'.esc_url(get_theme_file_uri('foulk.svg')).'"><h1>نعود قريبًا</h1><p>'.esc_html($settings['message']?:'نعمل على تحديث الموقع.').'</p></div></body></html>';exit;
+ }
+ $seo=$settings['pages'][$guide?'guide_'.$key:$key]??[];
+ $meta='';
+ if(!empty($seo['title'])){
+  $title=esc_html($seo['title']);
+  $html=preg_replace_callback('~<title>.*?</title>~s',fn()=>'<title>'.$title.'</title>',$html,1);
+ }
+ foreach(['title','description','image'] as $k)if(!empty($seo[$k])){
+  $value=esc_attr($seo[$k]);
+  if($k==='description')$meta.='<meta name="description" content="'.$value.'">';
+  $meta.='<meta property="og:'.$k.'" content="'.$value.'">';
+ }
+ $preview=isset($_GET['ff_preview'])&&ff_staff();
+ $theme=get_option('ff_design',[]);
+ $options=$key==='home'?[]:(ff_courses()[$key]['options']??[]);
+ if($theme||$preview||$options){
+  $config=['theme'=>$theme,'options'=>$options,'preview'=>$preview];
+  $meta.='<script>window.ffStyle='.ff_json($config).'</script><script defer src="'.esc_url(get_theme_file_uri('appearance.js')).'?v=2"></script>';
+ }
+ return $meta?str_replace('</head>',$meta.'</head>',$html):$html;
+}

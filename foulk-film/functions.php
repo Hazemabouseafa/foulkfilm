@@ -3,6 +3,7 @@ defined('ABSPATH')||exit;
 require_once __DIR__.'/display.php';
 require_once __DIR__.'/routes.php';
 require_once __DIR__.'/analytics.php';
+require_once __DIR__.'/presentation.php';
 function ff_read($name){return file_get_contents(__DIR__.'/'.$name);}
 function ff_schema(){static $s; return $s??=json_decode(ff_read('data.json'),true);}
 function ff_site(){return array_replace(ff_schema()['values'],get_option('foulk_site',[]));}
@@ -70,6 +71,7 @@ function ff_teacher_photo($v){
 }
 function ff_render(){
  $v=ff_site();$courses=ff_courses();$route=get_query_var('ff_document');$guide=$route==='guide'||isset($_GET['foulk_guide']);$key=$route?'masterclass':sanitize_key($_GET['foulk_guide']??$_GET['foulk_course']??'');
+ if($route&&get_query_var('ff_key'))$key=get_query_var('ff_key');
  $detail=isset($courses[$key]);$open=[];
  foreach($courses as $id=>$c){$course=array_replace($v,$c);if(ff_open($course))$open[$id]=ff_display($course);}
  $v=ff_display($detail?array_replace($v,$courses[$key]):$v);
@@ -79,10 +81,10 @@ function ff_render(){
  $logo=$v['logo']?:get_theme_file_uri('foulk.svg');
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.16.3');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'1.16.3');
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.0.0');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.0.0');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'1.16.3',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.0.0',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
@@ -114,7 +116,7 @@ function ff_render(){
   $reviews=ff_reviews();foreach($reviews as $i=>&$r){$r['num']=$i+1;$r['total']=count($reviews);}unset($r);
   $s=strtr($s,['{{reviews}}'=>ff_json($reviews),'{{endpoint}}'=>ff_json(rest_url('foulk/v1/waitlist')),'{{subtitle}}'=>ff_json($open?$v['available']:$v['none']),'{{countries}}'=>ff_json(ff_lines($v['countries']))]);
  }
- $s=ff_text($s,$v);
+ $s=ff_presentation(ff_text($s,$v),$v,$detail?$key:'home',$guide);
  add_action('wp_head','ff_first_paint',0);
  ob_start();wp_head();$head=ob_get_clean();
  ob_start();wp_footer();$foot=ob_get_clean();
@@ -141,6 +143,7 @@ add_action('rest_api_init',function(){
  }
  $key='ff_limit_'.wp_hash($_SERVER['REMOTE_ADDR']??'');$count=(int)get_transient($key);if($count>=12)return new WP_Error('limit','Retry later',['status'=>429]);
  set_transient($key,$count+1,60);
+ $fields['cohort']=array_replace(ff_site(),ff_courses()['masterclass'])['cohort'];
  $hash=wp_hash(strtolower($fields['email']));if(!get_posts(['post_type'=>'ff_interest','post_status'=>'private','meta_key'=>'_ff_hash','meta_value'=>$hash,'numberposts'=>1])){
  $id=wp_insert_post(['post_type'=>'ff_interest','post_status'=>'private','post_title'=>'Foulk','meta_input'=>['_ff_hash'=>$hash,'_ff_data'=>$fields]],true);
  if(is_wp_error($id))return new WP_Error('failed','Save failed',['status'=>500]);}

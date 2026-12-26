@@ -10,7 +10,7 @@ function ff_export_rows(){
  }
 }
 
-function ff_contacts_sheet($zip,$main,$rows){
+function ff_contacts_sheet($zip,$main,$rows,$report=false){
  $styles='<styleSheet xmlns="'.$main.'">
  <numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy-mm-dd hh:mm:ss"/></numFmts>
  <fonts count="2"><font><sz val="11"/><color rgb="FF163E35"/><name val="Calibri"/></font>
@@ -40,10 +40,12 @@ function ff_contacts_sheet($zip,$main,$rows){
   foreach($row as $j=>$value){
    $ref=chr(65+$j).$n;
    $style=$n%2===0?2:5;
-   if($n>1&&$j===0&&($stamp=strtotime($value.' UTC'))!==false){
+   if(!$report&&$n>1&&$j===0&&($stamp=strtotime($value.' UTC'))!==false){
     $cells.='<c r="'.$ref.'" s="'.($style+1).'"><v>'.($stamp/86400+25569).'</v></c>';
     continue;
    }
+   if($report&&$n>1&&is_numeric($value)){$cells.='<c r="'.$ref.'" s="'.$style.'"><v>'.floatval($value).'</v></c>';continue;}
+   $value=(string)$value;
    $height=0;
    foreach(explode("\n",$value) as $line){
     $height+=max(1,ceil(preg_match_all('/./u',$line)/($widths[$j]*.78)));
