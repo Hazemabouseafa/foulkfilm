@@ -1,24 +1,19 @@
 (() => {
  const dock=document.getElementById('ffDock')
  if(dock){
-  const nav=document.querySelector('#ff .topbar'),bar=dock.parentNode,book=document.getElementById('ffBook'),line=document.getElementById('ffProg')
-  let pending=false,shown=false
-  function update(){
-   pending=false
-   const range=document.documentElement.scrollHeight-innerHeight
-   const pct=range>0?Math.min(1,Math.max(0,scrollY/range)):0
-   const visible=book.getBoundingClientRect().bottom<=nav.offsetHeight
-   line.style.transform='scaleX('+pct+')'
-   if(shown===visible)return
-   shown=visible
+  const bar=dock.parentNode,book=document.getElementById('ffBook')
+  function toggle(visible){
    bar.classList.toggle('is-visible',visible)
    dock.toggleAttribute('inert',!visible)
    dock.setAttribute('aria-hidden',String(!visible))
   }
-  const refresh=()=>{if(!pending){pending=true;requestAnimationFrame(update)}}
-  update()
-  for(const type of ['scroll','resize','pageshow','load'])window.addEventListener(type,refresh,{passive:true})
-  if(window.ResizeObserver)new ResizeObserver(refresh).observe(document.body)
+  if(window.IntersectionObserver){
+   new IntersectionObserver(([entry])=>toggle(entry.boundingClientRect.bottom<=0)).observe(book)
+  }else{
+   const update=()=>toggle(book.getBoundingClientRect().bottom<=0)
+   update()
+   window.addEventListener('scroll',update,{passive:true})
+  }
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  if(window.IntersectionObserver && Element.prototype.animate){

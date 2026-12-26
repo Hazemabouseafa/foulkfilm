@@ -1593,18 +1593,7 @@
 </head>
 <body>
   <div id="ff" dir="rtl" lang="ar">
-    <div class="ff-track" aria-hidden="true"><div id="ffProg"></div></div>
-
     <div class="wrap">
-      <div class="topbar" role="navigation" aria-label="التنقل الرئيسي">
-        <a class="brand" href="{{home}}" data-home-link="true" aria-label="فُلك فيلم">
-          <span class="logo" aria-hidden="true">
-            {{brand_image}}
-          </span>
-        </a>
-        <a class="home-back" href="{{home}}" data-home-link="true">{{M1}}</a>
-      </div>
-
       <div class="page-head">
         <div class="page-head-stack">
           <h1><span class="title-line title-line--top">{{M2}}</span><span class="title-line title-line--mid">{{M3}}</span><span class="title-line title-line--accent">{{M4}}</span></h1>
