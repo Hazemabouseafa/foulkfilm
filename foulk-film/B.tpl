@@ -358,14 +358,14 @@
                   </div>
                 </div>
 
-                <div class="ff-optional">
-                  <label for="wlCity">مدينة الإقامة <span class="text-red-700" aria-hidden="true">*</span>
-                    <select id="wlCity" name="city" required>
-                      <option value="" disabled hidden selected>اختر محل الإقامة</option>
-                      {{residenceOptions}}
-                    </select>
+                <div class="bg-surface border border-ink/15 rounded-xl p-4">
+                  <label for="wlCity" class="block text-sm font-bold text-ink mb-2">
+                    مدينة الإقامة <span class="text-red-600" aria-hidden="true">*</span>
                   </label>
-                  <label>ملاحظة (اختياري)<textarea name="note" rows="2" maxlength="500"></textarea></label>
+                  <select id="wlCity" name="city" required class="w-full border-b border-ink/25 focus:border-tealBrand bg-transparent py-1.5 text-sm text-ink">
+                    <option value="" disabled hidden selected>مدينة الإقامة</option>
+                    {{residenceOptions}}
+                  </select>
                 </div>
                 <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <button
@@ -647,7 +647,7 @@
             return;
           }
           waitlistSubmit.disabled = true;
-          const payload = { name, email, whatsapp, country, city, note:fd.get('note').trim(), source: 'homepage-waitlist' };
+          const payload = { name, email, whatsapp, country, city, source: 'homepage-waitlist' };
 
           if (!WAITLIST_ENDPOINT) {
             waitlistMsg.textContent = 'تم التحقق من البيانات؛ أضف WAITLIST_ENDPOINT لحفظها تلقائيًا.';
