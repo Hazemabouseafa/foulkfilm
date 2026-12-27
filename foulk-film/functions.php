@@ -100,7 +100,7 @@ function ff_render(){
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
  wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.3.0');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.5.1');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.5.2');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
  wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.3.0',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
@@ -115,7 +115,6 @@ function ff_render(){
   $axes='';foreach(ff_lines($v['axes']) as $t)$axes.='<li>'.esc_html($t).'</li>';
   $faq='';foreach(ff_lines($v['faq']) as $t){[$q,$a]=array_pad(explode('|',$t,2),2,'');$faq.='<details><summary>'.esc_html(trim($q)).'</summary><p>'.esc_html(trim($a)).'</p></details>';}
   $cfg=ff_config($v);
-  if(!$guide)$cfg['projectLabel']=$v['projectLabel'];
   $cfg['cohort']=preg_replace('/^الدورة\s+/u','',$v['cohort']);
   if($guide){
    $lessons=ff_lines($v['lessons']);
