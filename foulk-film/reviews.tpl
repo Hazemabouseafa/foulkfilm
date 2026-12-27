@@ -41,8 +41,6 @@
       }
       function measure() {
         if(expanded)return;
-        const lines = Math.round(quote.scrollHeight / parseFloat(getComputedStyle(quote).lineHeight));
-        quote.classList.toggle('short',lines<5);
         const clipped = quote.scrollHeight > quote.clientHeight + 1;
         more.style.visibility = clipped ? 'visible' : 'hidden';
         more.disabled = !clipped;

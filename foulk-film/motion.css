@@ -7,6 +7,7 @@
   border-radius:0;
   background:transparent;
   box-shadow:none;
+  translate:0 6px;
   transform-origin:50% -35%;
 }
 #ff .brand .logo {width:40px;height:40px}
@@ -117,7 +118,6 @@ html,html body{background:#edf0ed}
 .ff-review-slot{display:grid;align-items:center;min-height:9.9em;min-height:6lh;line-height:1.65;font-size:16px}
 @media(min-width:640px){.ff-review-slot{font-size:20px}}
 #testiQuote{line-height:inherit;font-size:inherit;margin:0;text-align:start;-webkit-line-clamp:6;line-clamp:6}
-#testiQuote.short{text-align:center}
 .ff-review-slot.expanded #testiQuote{display:block;-webkit-line-clamp:unset;line-clamp:none}
 #testiFull p,#testiFull h2,#testiAuthor,#testiCourse{text-align:start}
 #testiMore{
