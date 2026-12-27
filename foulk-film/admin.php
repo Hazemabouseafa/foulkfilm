@@ -39,7 +39,7 @@ add_action('admin_enqueue_scripts',function(){
  wp_enqueue_style('ff-console',get_theme_file_uri('console.css'),['ff-plex'],'2.4.1');
  $media=in_array($_GET['section']??'',['hero','teacher','design','settings'],true)&&current_user_can('upload_files');
  if($media)wp_enqueue_media();
- wp_enqueue_script('ff-console',get_theme_file_uri('console.js'),$media?['media-editor']:[],'2.4.1',true);
+ wp_enqueue_script('ff-console',get_theme_file_uri('console.js'),$media?['media-editor']:[],'2.5.0',true);
  if(!isset(ff_groups()[sanitize_key($_GET['section']??'')]))return;
  wp_enqueue_script('ff-controls',get_theme_file_uri('controls.js'),[],'2.1.0',true);
  wp_enqueue_style('ff-controls',get_theme_file_uri('controls.css'),[],'1.7.0');

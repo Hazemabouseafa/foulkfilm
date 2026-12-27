@@ -23,6 +23,7 @@
   }
  }
  const shared=q('input[name=share_image]')
+ const homeImage=q('input[name="seo[home][image]"]')
  for(const input of all('[data-image-url]')){
   const box=input.closest('.ff-image-setting'),img=box.querySelector('img')
   const clear=box.querySelector('[data-clear-image]'),error=box.querySelector('[role=status]')
@@ -30,7 +31,7 @@
   img.onerror=()=>{error.hidden=false}
   function updateImage(){
    const value=input.value.trim()
-   const fallback=box.classList.contains('ff-image-page')?(shared.value.trim()||q('.ff-image-social img').dataset.defaultSrc):img.dataset.defaultSrc
+   const fallback=box.classList.contains('ff-image-page')?(shared.value.trim()||homeImage?.value.trim()||q('.ff-image-social img').dataset.defaultSrc):img.dataset.defaultSrc
    const src=value||fallback
    clear.disabled=!value
    if(!/^https?:\/\//i.test(src)){error.hidden=false;return}
@@ -39,7 +40,10 @@
   }
   clear.onclick=()=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))}
   input.addEventListener('input',updateImage)
-  if(box.classList.contains('ff-image-page'))shared.addEventListener('input',updateImage)
+  if(box.classList.contains('ff-image-page')){
+   shared.addEventListener('input',updateImage)
+   if(input!==homeImage)homeImage?.addEventListener('input',updateImage)
+  }
   updateImage()
  }
  let dirty=false

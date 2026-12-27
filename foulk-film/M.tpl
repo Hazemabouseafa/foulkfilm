@@ -1321,24 +1321,6 @@
     }
 
 
-    #ff .cal-extra-banner {
-      margin-top: 14px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      background: #ffffff;
-      border: 1px solid rgba(20, 20, 20, 0.08);
-      color: var(--teal-dark);
-      font-size: 0.9rem;
-      font-weight: 700;
-      text-align: right;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-
     /* نافذة التسجيل من خطوتين */
     #ff .ff-modal-backdrop {
       position: fixed;
@@ -1596,7 +1578,7 @@
 <body>
   <div id="ff" dir="rtl" lang="ar">
     <div class="wrap">
-      <header class="ff-mast ff-class-head"><a href="{{home}}" aria-label="فُلك فيلم"><span class="ff-wordmark">{{brand_image}}</span></a><a class="home-back" href="{{home}}" data-home-link="true">{{M1}}</a></header>
+      {{classHeader}}
       <div class="page-head">
         <div class="page-head-stack">
           <h1><span class="title-line title-line--top">{{M2}}</span><span class="title-line title-line--mid">{{M3}}</span><span class="title-line title-line--accent">{{M4}}</span></h1>
@@ -1622,7 +1604,7 @@
                 <label id="ffTzLabel" for="ffTzSelect" style="position:absolute;width:1px;height:1px;overflow:hidden">{{M5}}</label>
                 <select id="ffTzSelect" aria-label="تغيير التوقيت">
                   <option value="Africa/Cairo">{{M6}}</option>
-                  <option value="local">{{M7}}</option>
+                  <option value="local" title="{{M7}}">توقيتك</option>
                 </select>
               </div>
             </div>
@@ -1678,12 +1660,28 @@
           </section>
 
           <section class="box" id="ffCalS">
-            <h3>{{M20}}</h3>
-            <div class="cal-box">
-              <div class="cal-stripe" aria-hidden="true"></div>
+            <div class="schedule-heading">
+              <h3>{{M20}}</h3>
+              <div class="schedule-view" role="group" aria-label="طريقة عرض المواعيد">
+                <button type="button" aria-pressed="true" aria-controls="ffMonthView">تقويم</button>
+                <button type="button" aria-pressed="false" aria-controls="ffListView">قائمة</button>
+              </div>
+            </div>
+            <div class="schedule-tools">
+              <span id="ffScheduleCount"></span>
+              <select id="ffScheduleZone" aria-label="توقيت المحاضرات">
+                <option value="Africa/Cairo">{{M6}}</option>
+                <option value="local">{{M7}}</option>
+              </select>
+            </div>
+            <button type="button" id="ffProject" class="cal-extra-banner">
+              <span class="project-date"><b></b><span></span></span>
+              <span><strong>{{projectLabel}}</strong><small></small></span>
+            </button>
+            <div class="cal-box" id="ffMonthView">
               <div class="cal-head">
                 <button type="button" class="cal-nav" id="ffCalPrev" aria-label="الشهر السابق"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
-                <span class="cal-month" id="ffCalMonth">يناير 2027</span>
+                <span class="cal-month" id="ffCalMonth" aria-live="polite"></span>
                 <button type="button" class="cal-nav" id="ffCalNext" aria-label="الشهر التالي"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg></button>
               </div>
               <div class="cal-grid" id="ffCalGrid"></div>
@@ -1692,12 +1690,9 @@
                 <span>{{M22}} <i class="lg-sq" style="background:#e5c644"></i></span>
                 <span>{{M23}} <i class="lg-sq" style="background:#116c51"></i></span>
               </div>
-              <div class="cal-active-info" id="ffCalInfo">
-                <strong>المحاضرة 1</strong>
-                <small>الجمعة، 15 يناير · 7:00 م – 10:00 م بتوقيت مصر</small>
-              </div>
-              <div class="cal-extra-banner">{{Mnew4}}</div>
+              <div class="cal-active-info" id="ffCalInfo" aria-live="polite"></div>
             </div>
+            <div id="ffListView" hidden></div>
           </section>
 
           <section class="box faq">
@@ -1779,7 +1774,7 @@
 
   <script>
     (() => {
-      const cfg = {{cfg}};let region="eg",tzMode="Africa/Cairo";
+      const cfg = {{cfg}};let region="eg";
       const root = document.getElementById("ff");
       const dockBook=document.getElementById("ffDockBook");
       let returnTo;
@@ -1886,46 +1881,128 @@
       });
 
 
-      const grid=document.getElementById('ffCalGrid'),prev=document.getElementById('ffCalPrev'),next=document.getElementById('ffCalNext');
-const sessionDates=cfg.sessions.map(s=>s.date), months=[...new Set([cfg.deadline.slice(0,10),...sessionDates,cfg.demo].filter(Boolean).map(d=>d.slice(0,7)))].sort();
-let selected=sample(), viewMonth=months.indexOf(selected.slice(0,7));
-function sample(){return sessionDates[0]||cfg.demo||cfg.deadline.slice(0,10)}
-function renderCalendar(){
- const month=months[viewMonth], date=new Date(month+'-01T12:00:00Z'),fmt=(d,o)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',...o}).format(d)
- document.getElementById('ffCalMonth').textContent=fmt(date,{month:'long',year:'numeric'})
- prev.disabled=viewMonth===0;next.disabled=viewMonth===months.length-1
- const days=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate()
- grid.innerHTML=['س','ح','ن','ث','ر','خ','ج'].map(d=>'<div class="cal-dow">'+d+'</div>').join('')+'<div></div>'.repeat((date.getUTCDay()+1)%7)
- for(let i=1;i<=days;i++){
- const day=month+'-'+String(i).padStart(2,'0'),b=document.createElement('button')
- b.type='button';b.textContent=i;b.className='cal-day'+(sessionDates.includes(day)?' is-session':'')+(cfg.demo===day?' is-demo':'')+(cfg.deadline.startsWith(day)?' is-deadline':'')+(selected===day?' is-selected':'')
- if(sessionDates.includes(day)||day===cfg.demo||cfg.deadline.startsWith(day))b.onclick=()=>{selected=day;renderCalendar()}
- b.disabled=!b.onclick;b.setAttribute('aria-label',i+' '+document.getElementById('ffCalMonth').textContent);b.setAttribute('aria-pressed',String(selected===day));
- grid.append(b)
- }
- const info=document.getElementById('ffCalInfo'),s=cfg.sessions.find(x=>x.date===selected),deadline=!s&&selected!==cfg.demo
- const zone=tzMode==='local'?Intl.DateTimeFormat().resolvedOptions().timeZone:'Africa/Cairo'
- const clock=t=>fmt(new Date(t),{hour:'numeric',minute:'2-digit',timeZone:zone,hour12:true})
- const start=deadline?cfg.deadline:(s||cfg.show).start
- const title=document.createElement('strong'),desc=document.createElement('small')
- title.textContent=s?'المحاضرة '+s.num:deadline?'آخر موعد للتسجيل':'يوم عرض ومناقشة المشاريع'
- desc.textContent=fmt(new Date(start),{timeZone:zone,weekday:'long',day:'numeric',month:'long'})+' · '+clock(start)+(deadline?'':' – '+clock((s||cfg.show).end))+' '+(zone==='Africa/Cairo'?'بتوقيت مصر':zone)
- info.replaceChildren(title,desc)
-}
-function shiftMonth(delta){viewMonth+=delta;selected=[...sessionDates,cfg.demo,cfg.deadline.slice(0,10)].find(x=>x&&x.startsWith(months[viewMonth]));renderCalendar()}
-prev.onclick=()=>shiftMonth(-1);next.onclick=()=>shiftMonth(1);
-
-const tzSelect = document.getElementById("ffTzSelect");
-      const tzLabel = document.getElementById("ffTzLabel");
-      tzSelect.addEventListener("change", () => {
-        tzMode = tzSelect.value;
-        tzLabel.textContent = tzMode === "local"
-          ? `المواعيد الآن حسب توقيت جهازك (${Intl.DateTimeFormat().resolvedOptions().timeZone || "المحلي"})`
-          : "المواعيد الآن بتوقيت مصر";
-        renderCalendar();
-      });
-
-      renderCalendar();
+      function initSchedule(){
+        const byId=id=>document.getElementById(id)
+        const grid=byId('ffCalGrid'),prev=byId('ffCalPrev'),next=byId('ffCalNext')
+        const project=byId('ffProject'),info=byId('ffCalInfo'),list=byId('ffListView')
+        const tabs=root.querySelectorAll('.schedule-view button')
+        const zones=[byId('ffTzSelect'),byId('ffScheduleZone')]
+        const sessions=cfg.sessions.map(s=>({...s,kind:'session',title:'المحاضرة '+s.num}))
+        const demo={...cfg.show,kind:'demo',title:cfg.projectLabel}
+        const deadline={start:cfg.deadline,kind:'deadline',title:root.querySelector('.cal-legend span').textContent.trim()}
+        const events=[...sessions,demo,deadline].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))
+        let selected=sessions[0]||demo,months,dayKey,fullDate,time,monthName
+        const n=sessions.length
+        byId('ffScheduleCount').textContent=(n===1?'محاضرة واحدة':n===2?'محاضرتان':n+(n<=10?' محاضرات':' محاضرة'))+' + يوم عرض المشاريع'
+        function changeZone(mode){
+          const zone=mode==='local'?Intl.DateTimeFormat().resolvedOptions().timeZone:'Africa/Cairo'
+          zones.forEach(s=>s.value=mode)
+          const localOption=zones[0].options[1]
+          localOption.textContent=matchMedia('(max-width:767px)').matches?'توقيتك':localOption.title
+          const format=options=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:zone,...options})
+          const iso=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'})
+          dayKey=t=>{
+            const fields=Object.fromEntries(iso.formatToParts(new Date(t)).map(x=>[x.type,x.value]))
+            return [fields.year,fields.month,fields.day].join('-')
+          }
+          fullDate=format({weekday:'long',day:'numeric',month:'long',year:'numeric'})
+          time=format({hour:'numeric',minute:'2-digit',hour12:true})
+          monthName=format({month:'long',year:'numeric'})
+          events.forEach(e=>{e.day=dayKey(e.start);e.month=e.day.slice(0,7)})
+          months=[...new Set(events.map(e=>e.month))]
+          const stamp=new Date(demo.start)
+          project.querySelector('b').textContent=stamp.toLocaleString('en-US',{timeZone:zone,day:'numeric'})
+          project.querySelector('.project-date span').textContent=format({month:'long'}).format(stamp)
+          const range=document.createElement('span')
+          range.textContent=hours(demo)
+          project.querySelector('small').replaceChildren(fullDate.format(stamp),range)
+          byId('ffTzLabel').textContent=mode==='local'?'توقيت جهازك '+zone:'توقيت مصر'
+          render()
+        }
+        function hours(e){
+          let text=time.format(new Date(e.start))
+          if(e.end){
+            text+=' – '+time.format(new Date(e.end))
+            if(dayKey(e.end)!==e.day)text+=' (اليوم التالي)'
+          }
+          return text
+        }
+        function details(container,e){
+          const title=document.createElement('strong'),date=document.createElement('span'),clock=document.createElement('small')
+          title.textContent=e.title
+          date.textContent=fullDate.format(new Date(e.start))
+          clock.textContent=hours(e)
+          container.replaceChildren(title,date,clock)
+        }
+        function render(){
+          const month=selected.month,index=months.indexOf(month)
+          const date=new Date(month+'-01T12:00:00Z')
+          byId('ffCalMonth').textContent=monthName.format(new Date(selected.start))
+          prev.disabled=index===0;next.disabled=index===months.length-1
+          const count=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate()
+          grid.replaceChildren()
+          for(const label of ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة']){
+            const el=document.createElement('div');el.className='cal-dow';el.textContent=label;grid.append(el)
+          }
+          const offset=(date.getUTCDay()+1)%7
+          for(let i=1;i<=count;i++){
+            const day=month+'-'+String(i).padStart(2,'0')
+            const matches=events.filter(e=>e.day===day)
+            const event=matches.find(e=>e===selected)||matches.find(e=>e.kind!=='deadline')||matches[0]
+            const cell=document.createElement(event?'button':'span')
+            cell.className='cal-day';cell.textContent=i
+            if(i===1)cell.style.gridColumnStart=offset+1
+            if(event){
+              cell.type='button';cell.classList.add('is-'+event.kind)
+              cell.setAttribute('aria-label',fullDate.format(new Date(event.start))+'، '+matches.map(e=>e.title).join('، '))
+              cell.setAttribute('aria-pressed',String(selected===event))
+              cell.classList.toggle('is-selected',selected===event)
+              cell.onclick=()=>{
+                selected=event;render()
+                grid.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+              }
+            }
+            grid.append(cell)
+          }
+          info.replaceChildren()
+          for(const event of events.filter(e=>e.day===selected.day)){
+            const row=document.createElement('div');details(row,event);info.append(row)
+          }
+          list.replaceChildren()
+          for(const event of events){
+            const row=document.createElement('button')
+            row.type='button';row.className='schedule-row is-'+event.kind
+            details(row,event)
+            row.onclick=()=>openDay(event)
+            list.append(row)
+          }
+        }
+        function view(asList){
+          byId('ffMonthView').hidden=asList;list.hidden=!asList
+          tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===Number(asList))))
+        }
+        function openDay(event){
+          selected=event;view(false);render()
+          const cell=grid.querySelector('[aria-pressed=true]')
+          cell.focus({preventScroll:true})
+          if(info.getBoundingClientRect().bottom>innerHeight-80||cell.getBoundingClientRect().top<0)
+            byId('ffMonthView').scrollIntoView({block:'center'})
+        }
+        function shift(delta){
+          const month=months[months.indexOf(selected.month)+delta]
+          const choices=events.filter(e=>e.month===month)
+          if(!choices.length)return
+          selected=choices.find(e=>e.kind!=='deadline')||choices[0]
+          render()
+        }
+        tabs.forEach((tab,i)=>tab.onclick=()=>view(i===1))
+        project.onclick=()=>openDay(demo)
+        prev.onclick=()=>shift(-1);next.onclick=()=>shift(1)
+        zones.forEach(s=>s.onchange=()=>changeZone(s.value))
+        changeZone(zones[0].value)
+        matchMedia('(max-width:767px)').addEventListener('change',()=>changeZone(zones[0].value))
+      }
+      initSchedule()
 
       const dl = new Date(cfg.deadline).getTime();
       function tick() {

@@ -1,0 +1,1 @@
+<header class="ff-mast ff-class-head"><a href="{{home}}" aria-label="فُلك فيلم"><span class="ff-wordmark">{{brand_image}}</span></a><a class="home-back" href="{{home}}" data-home-link="true">{{M1}}</a></header>

@@ -245,13 +245,14 @@ html:has(.ff-mast){scroll-padding-top:10px}
  #ff .ff-tier-btn{flex-wrap:wrap}
  #top .hero-title{font-size:46px}
 }
+#ff .wrap:has(.ff-class-head){padding-top:24px}
 #ff .wrap .ff-class-head{
  position:static;display:flex;justify-content:space-between;align-items:center;
  height:auto;min-height:44px;padding:0;margin:0 0 10px;background:transparent;border:0
 }
 /* Align the class content with the booking panel, including short sections. */
-#ff .wrap:has(.ff-class-head) .layout{align-items:stretch;gap:18px}
-#ff .wrap:has(.ff-class-head) .main{width:100%}
+#ff .wrap:not(.ff-guide):has(.ff-class-head) .layout{align-items:stretch;gap:18px}
+#ff .wrap:not(.ff-guide):has(.ff-class-head) .main{width:100%}
 #ff .main #ffAbout p,#ff .main .speaker-card p{max-width:none;margin:0}
 #ff .main .speaker-card{display:block}
 #ff .main .speaker-card p{padding-bottom:6px}
@@ -263,7 +264,7 @@ html:has(.ff-mast){scroll-padding-top:10px}
 #ff #ffBuy .mini-tz{min-width:0}
 #ff #ffBuy .mini-item{display:inline-flex;align-items:center}
 #ff #ffBuy #ffTzSelect{width:100%;max-width:100%}
-#ff .wrap:has(.ff-class-head){padding-bottom:clamp(8px,2vw,24px)}
+#ff .wrap:not(.ff-guide):has(.ff-class-head){padding-bottom:clamp(48px,6vw,88px)}
 #ff .wrap .ff-class-head+.page-head{margin-top:18px}
 #ff .wrap .ff-class-head+.page-head h1{line-height:1.45}
 #ff .wrap .ff-class-head+.page-head .title-line{white-space:normal}
@@ -278,19 +279,19 @@ html:has(.ff-mast){scroll-padding-top:10px}
 @media(max-width:767px){
  #ff .wrap:has(.ff-class-head){padding-top:8px}
  #ff .wrap .ff-class-head{margin:0 0 12px}
- #ff .wrap:has(.ff-class-head) .page-head{margin:0 0 10px!important;padding:0 0 8px!important;gap:5px}
+ #ff .wrap:not(.ff-guide):has(.ff-class-head) .page-head{margin:0 0 10px!important;padding:0 0 8px!important;gap:5px}
  #ff .page-head-stack{gap:4px}
  #ff .page-head-stack h1{margin:0;line-height:1.45}
  #ff .page-head-stack .cohort-toggle{min-height:30px;margin:0}
- #ff .wrap:has(.ff-class-head) .layout,#ff .main{gap:14px;margin-top:0}
+ #ff .wrap:not(.ff-guide):has(.ff-class-head) .layout,#ff .main{gap:14px;margin-top:0}
  #ff .wrap .box{padding:15px 14px}
- #ff .wrap:has(.ff-class-head) .box{padding:18px clamp(14px,4.2vw,20px)}
+ #ff .wrap:not(.ff-guide):has(.ff-class-head) .box{padding:18px clamp(14px,4.2vw,20px)}
  #ff .main .speaker-site-card{padding:12px 14px}
  #ff #ffBuy .buy-meta{justify-content:center}
  #ff #ffBuy .buy-meta-items{justify-content:center}
  #ff #ffBuy .mini-item,#ff #ffBuy #ffTzSelect{font-size:12px;min-height:30px;padding-block:3px}
  #ff #ffBuy .mini-tz{width:auto}
- #ff #ffBuy .mini-tz select{min-width:110px}
+ #ff #ffBuy .mini-tz select{min-width:0}
  #ff #ffBuy .rg button{padding-inline:6px}
  #ff .main .axes-list li{padding:11px 12px}
  #ff .box h3{margin-bottom:12px}
@@ -335,4 +336,84 @@ html:has(.ff-mast){scroll-padding-top:10px}
  #courses article .ff-course-facts>div+div{border-inline-start:1px solid #0a0a0a1a}
  #courses article .ff-course-facts>div>span:first-child{padding:0}
  #courses article .ff-course-facts .text-left{align-items:flex-start;text-align:start}
+}
+
+/* Keep class details in one row without clipping the native time selector. */
+@media(max-width:767px){
+ #ff #ffBuy .buy-meta,#ff #ffBuy .buy-meta-items{flex-wrap:nowrap;gap:clamp(3px,1.2vw,8px)}
+ #ff #ffBuy .mini-item,#ff #ffBuy #ffTzSelect{
+  font-size:clamp(11px,3.12vw,13px);white-space:nowrap;padding-inline:clamp(3px,1.4vw,8px);line-height:1.4
+ }
+ #ff #ffBuy .mini-tz{flex:0 0 auto}
+ #ff #ffBuy #ffTzSelect{width:6.95em;min-width:0;padding-inline:5px 17px;background-position:left 4px center;background-size:10px}
+}
+#ff #ffCalS :is(button,select){font-family:inherit;cursor:pointer}
+#ff #ffCalS [hidden]{display:none}
+#ffCalS :is(.schedule-heading,.schedule-tools){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#ff #ffCalS .schedule-heading h3{margin:0}
+#ffCalS .schedule-view{display:flex;gap:2px;border-radius:12px;background:#edf0ed;padding:3px}
+#ffCalS .schedule-view button{border:0;border-radius:9px;font-size:14px;font-weight:600;padding:6px 16px;min-height:34px;background:transparent;color:#34443d}
+#ffCalS .schedule-view button[aria-pressed=true]{background:#116c51;color:white}
+#ffCalS .schedule-tools{margin:12px 0 16px;color:#49574f;font-size:14px}
+#ffScheduleZone{border:1px solid #14291d30;border-radius:8px;background:white;color:#18271f;font-size:13px;padding:4px 8px;min-height:34px}
+#ffCalS .cal-extra-banner{
+ display:flex;align-items:center;text-align:start;gap:16px;width:100%;padding:14px 16px;
+ background:#fff6d5;border:1px solid #e4c550;border-radius:14px;color:#30260a;
+ margin:0 0 18px;font-size:16px;line-height:1.55
+}
+#ffCalS .project-date{display:grid;text-align:center;background:#ebc646;border-radius:10px;padding:6px 10px;min-width:64px;font-size:13px;font-weight:600}
+#ffCalS .project-date b{font-size:26px;line-height:1.15}
+#ffCalS .cal-extra-banner small{display:block;margin-top:4px;font-size:14px;color:#554618}
+#ffCalS .cal-extra-banner:hover{border-color:#957200}
+#ff #ffCalS .cal-box{max-width:560px}
+#ff #ffCalS .cal-month{font-size:18px}
+#ff #ffCalS .cal-nav:disabled{cursor:default}
+#ff #ffCalS .cal-grid{gap:6px;padding:0}
+#ff #ffCalS .cal-dow{font-size:13px;line-height:1.6;font-weight:600;color:#46564f;padding:4px 0}
+#ff #ffCalS .cal-day{height:40px;border:0;border-radius:9px;font-size:15px;font-variant-numeric:tabular-nums}
+#ff #ffCalS span.cal-day{color:#676f6b;font-weight:400}
+#ff #ffCalS .cal-day.is-deadline{border-radius:50%;width:min(40px,100%)}
+#ff #ffCalS .cal-day.is-selected{box-shadow:0 0 0 2px white,0 0 0 4px #152820}
+#ff #ffCalS button.cal-day:hover{outline:2px solid #17251f;outline-offset:1px}
+#ff #ffCalS .cal-legend{justify-content:center;font-size:13px;gap:6px 16px;padding:16px 0}
+#ff #ffCalS .cal-legend span{flex-direction:row-reverse}
+#ffCalS :is(.cal-active-info>div,.schedule-row){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:right;gap:2px 12px;
+ width:100%;font-size:14px;line-height:1.55;color:#45514b
+}
+#ff #ffCalS .cal-active-info{padding-top:14px;gap:10px}
+#ff #ffCalS :is(.cal-active-info,.schedule-row) strong{font-size:16px;color:#16221c}
+#ff #ffCalS :is(.cal-active-info,.schedule-row) small{grid-column:2;grid-row:1/3;font-size:15px;font-weight:600;color:#116c51}
+#ffCalS .schedule-row{border:0;border-bottom:1px solid #14291d21;background:white;padding:12px 10px}
+#ffCalS .schedule-row:last-child{border-bottom:0}
+#ffCalS .schedule-row:hover{background:#f1f6f2}
+#ffCalS .schedule-row.is-demo{background:#fff6d5;border-radius:10px}
+@media(max-width:600px){
+ #ff #ffCalS .schedule-heading h3{font-size:clamp(17px,4.7vw,21px)}
+ #ffCalS .schedule-view button{padding:4px 10px;font-size:13px}
+ #ffCalS .schedule-tools{font-size:12px;margin:10px 0}
+ #ffScheduleZone{font-size:12px;padding:3px 4px;max-width:44%}
+ #ffCalS .cal-extra-banner{padding:12px 10px;gap:10px;font-size:14px;margin-bottom:12px}
+ #ffCalS .project-date{min-width:48px;font-size:12px;padding:6px}
+ #ffCalS .project-date b{font-size:22px}
+ #ffCalS .cal-extra-banner small{font-size:12px}
+ #ff #ffCalS .cal-grid{gap:5px 3px}
+ #ff #ffCalS .cal-dow{font-size:clamp(10px,2.85vw,13px)}
+ #ff #ffCalS .cal-day{height:clamp(33px,9.8vw,40px);font-size:14px}
+ #ff #ffCalS .cal-day.is-selected{box-shadow:0 0 0 1px white,0 0 0 2px #152820}
+ #ff #ffCalS .cal-legend{font-size:12px;gap:4px 10px;padding:12px 0}
+ #ffCalS :is(.cal-active-info>div,.schedule-row){grid-template-columns:1fr;font-size:13px;gap:3px}
+ #ff #ffCalS :is(.cal-active-info,.schedule-row) small{grid-column:1;grid-row:auto;font-size:14px}
+}
+
+#ffCalS .cal-extra-banner small span{display:inline-block;white-space:nowrap}
+#ffCalS .cal-extra-banner small span::before{content:' · ';white-space:pre}
+@media(max-width:380px){
+ #ffCalS .cal-extra-banner small span{display:block;white-space:normal}
+ #ffCalS .cal-extra-banner small span::before{content:none}
+ #ff #ffCalS .cal-legend{font-size:11px;gap:4px 7px}
+ #ff #ffCalS .cal-legend span{gap:3px}
+ #ffScheduleZone{width:96px;font-size:11px}
+ #ff #ffBuy .mini-item{padding-inline:3px}
+ #ff #ffBuy .buy-meta,#ff #ffBuy .buy-meta-items{gap:3px}
 }

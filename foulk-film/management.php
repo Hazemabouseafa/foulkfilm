@@ -157,12 +157,12 @@ function ff_settings_ui($g,$c,$v){
   echo '<h2>أيقونة الموقع وصورة المشاركة</h2>';
   ff_image_setting('favicon','أيقونة التبويب (Favicon)','صورة مربعة، يُفضّل PNG بمقاس 512 × 512 بكسل.',$settings['favicon']??'',get_theme_file_uri('foulk.svg'),'icon');
   $default=get_theme_file_uri('foulk-share.png');
-  ff_image_setting('share_image','صورة مشاركة الروابط','تظهر عند مشاركة أي صفحة. يُفضّل JPG أو PNG بمقاس 1200 × 630 بكسل.',$settings['share_image']??'',$default,'social');
+  ff_image_setting('share_image','صورة مشاركة الروابط','تُستخدم لكل صفحة بدون صورة مخصصة. لو تركتها فارغة، تُستخدم صورة الرئيسية ثم شعار فُلك. يُفضّل JPG أو PNG بمقاس 1200 × 630 بكسل.',$settings['share_image']??'',$default,'social');
   echo '<h2>الصيانة</h2><label><input type="checkbox" name="maintenance" '.checked(!empty($settings['maintenance']),true,false).'> عرض صفحة صيانة للزوار</label><label>رسالة الزوار<textarea name="message">'.esc_textarea($settings['message']??'').'</textarea></label><h2>محركات البحث ومشاركة الروابط</h2>';
   foreach(['home'=>'الرئيسية',$c=>'البرنامج','guide_'.$c=>'دليل الدورة'] as $key=>$title){
    echo '<details><summary>'.$title.'</summary>';
    foreach(['title'=>'عنوان المشاركة','description'=>'الوصف'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="text" value="'.esc_attr($settings['pages'][$key][$k]??'').'"></label>';
-   ff_image_setting('seo['.$key.'][image]','صورة مخصصة لهذه الصفحة','اتركها فارغة لاستخدام صورة المشاركة العامة.',$settings['pages'][$key]['image']??'',($settings['share_image']??'')?:$default,'page');
+   ff_image_setting('seo['.$key.'][image]','صورة مخصصة لهذه الصفحة','اتركها فارغة لاستخدام صورة المشاركة العامة.',$settings['pages'][$key]['image']??'',ff_share_default($settings)?:$default,'page');
    echo '</details>';
   }
  }

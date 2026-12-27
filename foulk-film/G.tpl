@@ -34,16 +34,6 @@
 
     #ff *, #ff *::before, #ff *::after { box-sizing: border-box; }
 
-    #ff .prog {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      height: 3px;
-      width: 0%;
-      background: linear-gradient(90deg, var(--teal), var(--gold));
-      transition: width 0.14s linear;
-    }
-
     #ff .wrap {
       max-width: 1120px;
       margin: 0 auto;
@@ -1658,17 +1648,9 @@
 <meta name="robots" content="noindex,nofollow"></head>
 <body>
   <div id="ff" dir="rtl" lang="ar">
-    <div class="prog" id="ffProg"></div>
 
     <div class="wrap ff-guide">
-      <div class="topbar" role="navigation" aria-label="التنقل الرئيسي">
-        <a class="brand" href="{{home}}" data-home-link="true" aria-label="فُلك فيلم">
-          <span class="logo" aria-hidden="true">
-            {{brand_image}}
-          </span>
-        </a>
-        <a class="home-back" href="{{home}}" data-home-link="true">{{M1}}</a>
-      </div>
+      {{classHeader}}
 
       <div class="page-head">
         <div class="page-head-stack">
@@ -1800,13 +1782,6 @@ document.querySelector('#ffExtraSession span').textContent=cfg.show.dow+'، '+cf
       let monthIdx = 0;
       let tzMode = "Africa/Cairo";
       const root = document.getElementById("ff");
-      const prog = document.getElementById("ffProg");
-
-      window.addEventListener("scroll", () => {
-        const h = document.documentElement.scrollHeight - window.innerHeight;
-        prog.style.width = h > 0 ? `${Math.min(100, (window.scrollY / h) * 100)}%` : "0%";
-      }, { passive: true });
-
       function formatTimeRange(){
  const slot=slots.find(s=>s.date===selectedDate)||slots[0];
  const local=tzMode==='local',timeZone=local?Intl.DateTimeFormat().resolvedOptions().timeZone:'Africa/Cairo';

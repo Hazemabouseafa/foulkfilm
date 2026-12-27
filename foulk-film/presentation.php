@@ -13,6 +13,9 @@ function ff_path($id,$guide=false){
  $p=ff_paths()[$id]??[];
  return $guide?($p['guide']??''):($p['slug']??'');
 }
+function ff_share_default($settings){
+ return ($settings['share_image']??'')?:($settings['pages']['home']['image']??'');
+}
 function ff_presentation($html,$v,$key,$guide){
  $settings=get_option('ff_settings',[]);
  if(!empty($settings['maintenance'])&&!ff_staff()){
@@ -23,7 +26,7 @@ function ff_presentation($html,$v,$key,$guide){
  $brand=trim(ff_site()['brandName']??'')?:'فُلك فيلم';
  $html=preg_replace_callback('~<title>.*?</title>~s',fn()=>'<title>'.esc_html($brand).'</title>',$html,1);
  $url=$key==='home'?home_url('/'):ff_program_url($key,$guide);
- $custom=($seo['image']??'')?:($settings['share_image']??'');
+ $custom=($seo['image']??'')?:ff_share_default($settings);
  $image=$custom?:get_theme_file_uri('foulk-share.png');
  $icon=($settings['favicon']??'')?:get_theme_file_uri('foulk.svg');
  remove_action('wp_head','wp_site_icon',99);
@@ -31,10 +34,14 @@ function ff_presentation($html,$v,$key,$guide){
  if(!empty($settings['favicon']))$meta.='<link rel="apple-touch-icon" href="'.esc_url($icon).'">';
  $og=['site_name'=>$brand,'type'=>'website','url'=>$url,'title'=>($seo['title']??'')?:$brand,
       'description'=>$seo['description']??'','image'=>$image,'image:alt'=>$brand];
+ if(str_starts_with($image,'https://'))$og['image:secure_url']=$image;
  if(!$custom)$og+=['image:width'=>1200,'image:height'=>630,'image:type'=>'image/png'];
  foreach($og as $name=>$value)if($value!=='')$meta.='<meta property="og:'.$name.'" content="'.esc_attr($value).'">';
  if($og['description']!=='')$meta.='<meta name="description" content="'.esc_attr($og['description']).'">';
  $meta.='<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'.esc_attr($og['title']).'"><meta name="twitter:image" content="'.esc_url($image).'">';
+ // Put social metadata ahead of the large inline styles on all page types.
+ $html=preg_replace_callback('~</title>~i',fn($m)=>$m[0].$meta,$html,1,$inserted);
+ if($inserted)$meta='';
  $preview=isset($_GET['ff_preview'])&&ff_staff();
  $theme=get_option('ff_design',[]);
  $options=$key==='home'?[]:(ff_courses()[$key]['options']??[]);
