@@ -1622,7 +1622,7 @@
                 <label id="ffTzLabel" for="ffTzSelect" style="position:absolute;width:1px;height:1px;overflow:hidden">{{M5}}</label>
                 <select id="ffTzSelect" aria-label="تغيير التوقيت">
                   <option value="Africa/Cairo">{{M6}}</option>
-                  <option value="local" title="{{M7}}">توقيتك</option>
+                  <option value="local" title="{{classLocalTime}}">{{classLocalTime}}</option>
                 </select>
               </div>
             </div>

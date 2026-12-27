@@ -343,8 +343,8 @@ html:has(.ff-mast){scroll-padding-top:10px}
  #ff #ffBuy .mini-item,#ff #ffBuy #ffTzSelect{
   font-size:clamp(11px,3.12vw,13px);white-space:nowrap;padding-inline:clamp(3px,1.4vw,8px);line-height:1.4
  }
- #ff #ffBuy .mini-tz{flex:0 0 auto}
- #ff #ffBuy #ffTzSelect{width:6.95em;min-width:0;padding-inline:5px 17px;background-position:left 4px center;background-size:10px}
+ #ff #ffBuy .mini-tz{flex:0 1 auto;min-width:6.95em;font-size:clamp(11px,3.12vw,13px)}
+ #ff #ffBuy #ffTzSelect{width:auto;min-width:6.95em;text-overflow:ellipsis;padding-inline:5px 17px;background-position:left 4px center;background-size:10px}
 }
 @media(max-width:380px){
  #ff #ffBuy .mini-item{padding-inline:3px}

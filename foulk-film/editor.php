@@ -119,6 +119,7 @@ function ff_editor($g,$v){
     if($type==='image')echo '<button type="button" class="button mediaPick" data-default="'.esc_url($k==='logo'?get_theme_file_uri('foulk-logo.png'):'').'" data-target="field-'.$k.'">اختيار صورة من المكتبة</button>';
    }
    if($k==='scheduleHeading')echo '<small>اتركه فارغًا لتحديث عدد المحاضرات تلقائيًا، أو اكتب عنوانًا ثابتًا من اختيارك.</small>';
+   if($k==='classLocalTime')echo '<small>اكتب اسمًا قصيرًا للقائمة على الموبايل. اتركه فارغًا لاستعادة «توقيتك».</small>';
    if($k==='projectLabel')echo '<small>تظهر الجملة كما تكتبها. لو حابب تعرض اليوم والتاريخ، اكتبهم هنا. تاريخ التقويم مستقل عن النص.</small>';
    if($k==='worldCountries')echo '<small>إضافة دولة أو حذفها يحدّث عدّاد الدول تلقائيًا. قائمة نموذج الانتظار مستقلة.</small>';
    if($k==='countries')echo '<small>اكتب اسم كل دولة في سطر منفصل.</small>';
