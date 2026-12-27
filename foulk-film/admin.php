@@ -9,7 +9,7 @@ function ff_sections(){
  ['التسجيل والدفع','المقاعد، الأسعار وخطوات الحجز','M2 5h20v14H2zM2 10h20M6 15h4',
  ['enroll'=>'المقاعد والجدولة','price'=>'الأسعار والدفع','modal'=>'نافذة التسجيل']],
  ['جدول الدورة','المحاضرات ودليل المشاركين','M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
- ['dates'=>'المحاضرات','guide'=>'دليل المشاركين']],
+ ['dates'=>'مواعيد المحاضرات','guide'=>'دليل المشاركين']],
  ['الصفحة الرئيسية','الشعار، العناوين والإحصائيات','M2 11L12 3l10 8M5 9v12h5v-7h4v7h5V9',
  ['hero'=>'الشعار والمقدمة','headline'=>'قسم الدورات','figures'=>'الإحصائيات','world'=>'الدول','links'=>'روابط التواصل']],
  ['التقييمات','آراء المشاركين وعنوان القسم','M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',
@@ -77,7 +77,7 @@ add_action('admin_init',function(){
  if(!$rows)wp_die('احتفظ بتقييم واحد على الأقل.');update_option('foulk_reviews',$rows);
  }elseif(isset(ff_schema()['fields'][$g])){
  $v=ff_per($g)?$cs[$c]:get_option('foulk_site',[]);
- $input=ff_prepare_fields($g,$post);
+ $input=ff_prepare_fields($g,$post,array_replace(ff_site(),$cs[$c]));
  if($g==='enroll'&&!current_user_can('manage_options'))unset($input['cohort']);
  if($g==='figures')$v['hoursUnified']=1;
  foreach(ff_schema()['fields'][$g] as $k=>[$label,$type]){

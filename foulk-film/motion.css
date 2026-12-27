@@ -218,7 +218,17 @@ html:has(.ff-mast){scroll-padding-top:10px}
  #ff .wrap{padding-inline:16px;padding-top:calc(var(--nav-height) + 18px)}
  #ff .wrap .topbar{padding-inline:16px}
  #ff .box{padding:20px 16px}
- #ff .box #ffSchedule{padding:20px 0 0;border:0;box-shadow:none;border-top:1px solid #14291d22;border-radius:0}
+ #ff .wrap.ff-guide{padding-top:calc(var(--nav-height) + 10px)}
+ #ff .ff-guide .page-head{margin:0 0 10px!important;padding:0 0 8px!important;gap:4px}
+ #ff .ff-guide .page-head-stack .page-title-two-lines{gap:2px;line-height:1.35}
+ #ff .ff-guide .summary-bar{padding:10px 12px;gap:6px;margin-bottom:14px;justify-content:flex-start}
+ #ff .ff-guide .summary-pills{display:contents}
+ #ff .ff-guide .summary-pill,#ff .ff-guide .summary-bar #ffTzSelect{
+  min-height:28px;height:28px;font-size:12px;line-height:1.45;padding-block:3px;
+  border:1px solid #1414141a;border-radius:8px;background-color:#f5f5f3;box-sizing:border-box
+ }
+ #ff .ff-guide .summary-pill{height:auto;max-width:100%;flex-wrap:wrap}
+ #ff .ff-guide .summary-bar #ffTzSelect{padding-inline:10px 26px;width:auto;max-width:100%}
  #ff .page-head,#ff .box,#ff .speaker-card{text-align:right}
  #ff .box h3,#ff .page-head h1,#ff .title-line{text-wrap:balance;white-space:normal}
  #ff .buy-meta,#ff .buy-meta-items,#ff .summary-pills{flex-wrap:wrap}

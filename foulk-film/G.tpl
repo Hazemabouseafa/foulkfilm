@@ -1650,7 +1650,7 @@
   <div id="ff" dir="rtl" lang="ar">
     <div class="prog" id="ffProg"></div>
 
-    <div class="wrap">
+    <div class="wrap ff-guide">
       <div class="topbar" role="navigation" aria-label="التنقل الرئيسي">
         <a class="brand" href="{{home}}" data-home-link="true" aria-label="فُلك فيلم">
           <span class="logo" aria-hidden="true">
@@ -1717,6 +1717,7 @@
               <p>{{Gnew22}} <strong>{{Gnew23}}</strong> {{Gnew24}}</p>
             </div>
           </div>
+        </section>
 
         <section class="box" id="ffSchedule">
           <h3>{{Gnew25}}</h3>

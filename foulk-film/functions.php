@@ -90,10 +90,10 @@ function ff_render(){
  $logo=$v['logo']?:get_theme_file_uri('foulk.svg');
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.1.0');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.1.0');
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.1.1');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.1.1');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.1.0',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.1.1',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];

@@ -31,7 +31,7 @@ function ff_display($v){
  $n=count($dates);$hours=round(($end->getTimestamp()-$start->getTimestamp())*$n/3600,2);
  $count=$n===1?'محاضرة واحدة':($n===2?'محاضرتان':$n.($n<=10?' محاضرات':' محاضرة'));
  $v['B19']=$count.' ('.$hours.' ساعة)';
- $v['Gnew25']='الجدول والمواعيد ('.$count.' + يوم عرض المشاريع)';
+ $v['Gnew25']=trim($v['scheduleHeading']??'')?:'الجدول والمواعيد ('.$count.' + يوم عرض المشاريع)';
  $v['Gnew4']=implode(' و',array_unique(array_map(fn($date)=>$day(ff_at($date)),$dates)));
  return $v;
 }
