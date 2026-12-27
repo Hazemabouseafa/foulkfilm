@@ -266,7 +266,7 @@
       color: var(--muted);
       padding: 3px 8px;
       border-radius: 8px;
-      background: var(--soft);
+      background: #ffffff;
       border: 1px solid var(--line);
     }
     #ff .mini-item b { color: var(--ink); font-weight: 700; }
@@ -308,7 +308,7 @@
       padding: 5px 12px 5px 28px;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background-color: var(--soft);
+      background-color: #ffffff;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23141414' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: left 10px center;
@@ -340,7 +340,7 @@
     }
 
     #ff .cd-grid > div {
-      background: var(--soft);
+      background: #ffffff;
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 7px 6px;
@@ -456,7 +456,7 @@
       margin-top: 14px;
       padding: 12px 14px;
       border-radius: 12px;
-      background: var(--soft);
+      background: #ffffff;
       border: 1px solid var(--line);
       font-size: 0.9rem;
       display: none;
@@ -481,7 +481,7 @@
       padding: 11px 13px;
       border-radius: 12px;
       border: 1px solid var(--line);
-      background: var(--soft);
+      background: #ffffff;
       font-size: 0.9rem;
     }
     #ff .axes-list li::before {
@@ -992,12 +992,12 @@
     }
 
     #ff .mini-item {
-      background: #f5f5f3;
+      background: #ffffff;
       border-color: rgba(20, 20, 20, 0.1);
     }
 
     #ff .mini-item.is-alert {
-      background: #f5f5f3;
+      background: #ffffff;
       border-color: rgba(20, 20, 20, 0.14);
       color: var(--ink);
       font-weight: 600;
@@ -1010,12 +1010,12 @@
     }
 
     #ff .axes-list li {
-      background: #f7f7f5;
+      background: #ffffff;
       border: 1px solid rgba(20, 20, 20, 0.1);
     }
 
     #ff .cd-grid > div {
-      background: #f5f5f3;
+      background: #ffffff;
       border-color: rgba(20, 20, 20, 0.1);
     }
 
@@ -1190,7 +1190,7 @@
       padding: 18px 20px;
       border-radius: 16px;
       border: 1px solid rgba(20, 20, 20, 0.14);
-      background: #f7f7f5;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1325,7 +1325,7 @@
       margin-top: 14px;
       padding: 12px 16px;
       border-radius: 10px;
-      background: rgba(244, 214, 101, 0.28);
+      background: #ffffff;
       border: 1px solid rgba(20, 20, 20, 0.08);
       color: var(--teal-dark);
       font-size: 0.9rem;
@@ -1467,7 +1467,7 @@
       font-variant-numeric: tabular-nums;
     }
     #ff .ff-terms-box {
-      background: var(--soft);
+      background: #ffffff;
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 12px 14px;

@@ -241,7 +241,7 @@
                 {{courseName}}
               </h3>
 
-              <div class="bg-neutral-50 border border-ink/15 rounded-xl p-4 mb-5 space-y-2 text-sm">
+              <div class="bg-surface border border-ink/15 rounded-xl p-4 mb-5 space-y-2 text-sm">
                 <div class="flex items-center justify-between gap-3 border-b border-ink/10 pb-2">
                   <span class="text-muted font-medium">{{B18}}</span>
                   <span class="font-bold text-ink">{{B19}}</span>
@@ -298,7 +298,7 @@
               </span>
             </button>
 
-            <div id="waitlistPanel" hidden class="border-t border-ink/15 px-6 sm:px-7 py-6 bg-neutral-50/70">
+            <div id="waitlistPanel" hidden class="border-t border-ink/15 px-6 sm:px-7 py-6 bg-surface">
               <form id="waitlistForm" class="space-y-4" novalidate>
                 <div class="bg-surface border border-ink/15 rounded-xl p-4">
                   <label for="wlName" class="block text-sm font-bold text-ink mb-2">
@@ -347,7 +347,7 @@
                     </svg>
                   </button>
 
-                  <div id="countryPanel" hidden class="border-t border-ink/10 p-4 bg-neutral-50/70">
+                  <div id="countryPanel" hidden class="border-t border-ink/10 p-4 bg-surface">
                     <div id="countryList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
                     <div id="otherCountryWrap" class="mt-3 hidden">
                       <input
