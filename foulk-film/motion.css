@@ -119,7 +119,7 @@ html,html body{background:#edf0ed}
 @media(min-width:640px){.ff-review-slot{font-size:20px}}
 #testiQuote{line-height:inherit;font-size:inherit;margin:0;text-align:start;-webkit-line-clamp:6;line-clamp:6}
 .ff-review-slot.expanded #testiQuote{display:block;-webkit-line-clamp:unset;line-clamp:none}
-#testiFull p,#testiFull h2,#testiAuthor,#testiCourse{text-align:start}
+#testiAuthor,#testiCourse{text-align:start}
 #testiMore{
  display:flex;align-items:center;width:max-content;height:38px;margin:0;
  background:transparent;color:#0c624b;font-size:15px;font-weight:700;
@@ -130,21 +130,6 @@ html,html body{background:#edf0ed}
 #courses article a.ff-teacher-link:hover{text-decoration:underline;text-underline-offset:3px}
 #testimonials article div:has(>#testiAuthor){min-width:0;flex:1}
 @media(min-width:360px){#testiAuthor{height:1.5em;-webkit-line-clamp:1;line-clamp:1}}
-html:has(#testiFull[open]){overflow:hidden}
-html.ff-review-gutter{scrollbar-gutter:stable}
-#testiFull{
- margin:auto;padding:0;inset:0;background:white;color:#121714;width:min(540px,calc(100% - 28px));
- max-height:82vh;max-height:82dvh;border:0;border-radius:18px;overflow:hidden;direction:rtl;
- box-shadow:0 15px 70px #08141140;text-align:right;overflow-wrap:anywhere
-}
-#testiFull[open]{display:flex;flex-direction:column}
-#testiFull::backdrop{background:#0b1612a1}
-#testiFull header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:10px;border-bottom:1px solid #101d1720}
-#testiFull h2{font-weight:700;font-size:18px}
-#testiFull button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #ccd4cf;border-radius:50%;cursor:pointer}
-#testiFull>div{overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 24px}
-#testiFull small{color:#47554e;font-size:14px}
-#testiFull p{margin-top:12px;font-size:17px;line-height:1.9;white-space:pre-line}
 #testiCounter{min-width:7ch;white-space:nowrap}
 #testiPrev,#testiNext{flex-shrink:0}
 html{--nav-height:78px;scroll-padding-top:calc(var(--nav-height) + 10px)}
@@ -199,6 +184,7 @@ html:has(.ff-mast){scroll-padding-top:10px}
 }
 @media(max-width:767px){
  #top .hero-title{text-align:center;text-wrap:balance}
+ #top .hero-title .hero-line:first-child{transform:none;margin-bottom:6px}
  #top .hero-title+p{text-wrap:pretty;color:#545454}
  #courses article .ff-course-facts>div{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;text-align:right}
  #courses article .ff-course-facts>div>span:first-child{padding-top:0;font-size:13px}
@@ -330,8 +316,6 @@ html:has(.ff-mast){scroll-padding-top:10px}
 #courses article .ff-course-facts{line-height:1.6}
 #courses article h3{text-wrap:balance;line-height:1.45}
 #courses article .mt-auto a{min-height:44px}
-#top .hero-title .hero-line:first-child{transform:none;margin-bottom:.12em}
-#top .hero-title .hero-line{line-height:1.12}
 @media(max-width:767px){
  #top .hero-title{font-size:clamp(44px,13.6vw,76px)}
  #top .hero-title+p{max-width:34em;line-height:1.75}
