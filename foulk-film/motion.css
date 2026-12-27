@@ -243,6 +243,7 @@ html:has(.ff-mast){scroll-padding-top:10px}
  #ff .box{padding-inline:12px}
  #ff .ff-modal-body{padding:12px}
  #ff .ff-tier-btn{flex-wrap:wrap}
+ #top .hero-title{font-size:46px}
 }
 #ff .wrap .ff-class-head{
  position:static;display:flex;justify-content:space-between;align-items:center;
@@ -317,7 +318,6 @@ html:has(.ff-mast){scroll-padding-top:10px}
 #courses article h3{text-wrap:balance;line-height:1.45}
 #courses article .mt-auto a{min-height:44px}
 @media(max-width:767px){
- #top .hero-title{font-size:clamp(44px,13.6vw,76px)}
  #top .hero-title+p{max-width:34em;line-height:1.75}
  #top #stats>div>.grid{margin-bottom:24px}
  #courses article .mt-auto{padding-top:14px}
