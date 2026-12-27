@@ -1696,7 +1696,7 @@
                 <strong>المحاضرة 1</strong>
                 <small>الجمعة، 15 يناير · 7:00 م – 10:00 م بتوقيت مصر</small>
               </div>
-              <div class="cal-extra-banner">{{Mnew4}}</div>
+              <div class="cal-extra-banner">{{projectLabel}}</div>
             </div>
           </section>
 
