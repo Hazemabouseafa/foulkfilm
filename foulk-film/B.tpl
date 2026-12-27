@@ -241,7 +241,7 @@
                 {{courseName}}
               </h3>
 
-              <div class="bg-surface border border-ink/15 rounded-xl p-4 mb-5 space-y-2 text-sm">
+              <div class="ff-course-facts bg-surface border border-ink/15 rounded-xl p-4 mb-5 space-y-2 text-sm">
                 <div class="flex items-center justify-between gap-3 border-b border-ink/10 pb-2">
                   <span class="text-muted font-medium">{{B18}}</span>
                   <span class="font-bold text-ink">{{B19}}</span>

@@ -247,7 +247,7 @@
                 {{A2}}
               </p>
 
-              <div class="bg-surface border border-ink/15 rounded-xl p-4 mb-5 space-y-2 text-sm">
+              <div class="ff-course-facts bg-surface border border-ink/15 rounded-xl p-4 mb-5 space-y-2 text-sm">
                 <div class="flex items-start justify-between gap-3 border-b border-ink/10 pb-2">
                   <span class="text-muted font-medium pt-0.5">{{B18}}</span>
                   <div class="flex flex-col items-end text-left gap-0.5">
