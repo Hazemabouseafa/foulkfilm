@@ -150,3 +150,10 @@
  .ff .ff-image-setting{grid-template-columns:minmax(0,1fr);gap:12px}
  .ff .ff-image-setting img{max-width:200px;justify-self:start}
 }
+
+.ff .ff-review-sizes{margin-bottom:22px}
+.ff .ff-review-sizes h3{margin:0;color:#0d513f}
+.wrap.ff .ff-review-sizes label{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.ff .ff-review-sizes output{color:#116c51;font-variant-numeric:tabular-nums}
+.wrap.ff .pane .ff-review-sizes input[type=range]{width:100%;margin:0;padding:0;accent-color:#116c51;cursor:pointer}
+.ff .ff-review-sizes p{margin:0;line-height:1.65;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;text-align:start;color:#141414}

@@ -46,6 +46,13 @@
   }
   updateImage()
  }
+ for(const slider of all('.ff-review-sizes input[type=range]')){
+  const box=slider.parentElement
+  slider.addEventListener('input',()=>{
+   box.querySelector('output').textContent=slider.value+' بكسل'
+   box.querySelector('p').style.fontSize=slider.value+'px'
+  })
+ }
  let dirty=false
  for(const form of all('form[data-dirty]')){
   for(const type of ['change','input'])form.addEventListener(type,()=>dirty=true)

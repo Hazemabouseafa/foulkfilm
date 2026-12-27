@@ -1,6 +1,35 @@
 <?php
 defined('ABSPATH')||exit;
 function ff_blocks(){return ['hero'=>'المقدمة','courses'=>'البرامج','stats'=>'رحلتنا بالأرقام','world'=>'الكرة الأرضية','testimonials'=>'التقييمات','about'=>'عن البرنامج','topics'=>'المحاور','teacher'=>'المحاضر','calendar'=>'المحاضرات','faq'=>'الأسئلة الشائعة','footer'=>'الفوتر'];}
+function ff_review_sizes(){
+ return ['mReview'=>['الموبايل',12,26,16],'dReview'=>['الكمبيوتر',12,32,20]];
+}
+function ff_review_controls($sample){
+ $theme=get_option('ff_design',[]);
+ echo '<section class="ff-review-sizes"><h3>حجم خط التقييمات</h3><div class="ff-fields">';
+ foreach(ff_review_sizes() as $key=>[$device,$min,$max,$default]){
+  $size=(int)($theme[$key]??$default);
+  echo '<div><label for="size-'.$key.'">'.$device.' <output for="size-'.$key.'">'.$size.' بكسل</output></label>';
+  echo '<input type="range" dir="ltr" id="size-'.$key.'" name="reviewSize['.$key.']" min="'.$min.'" max="'.$max.'" value="'.$size.'">';
+  echo '<p dir="auto" style="font-size:'.$size.'px">'.esc_html($sample).'</p></div>';
+ }
+ echo '</div></section>';
+}
+function ff_save_review_sizes($values){
+ if(!ff_access('design')||!is_array($values))return;
+ $theme=get_option('ff_design',[]);
+ $draft=get_user_meta(get_current_user_id(),'_ff_design_draft',true);
+ foreach(ff_review_sizes() as $key=>[$device,$min,$max,$default]){
+  if(!isset($values[$key])||!is_numeric($values[$key]))continue;
+  $size=max($min,min($max,(int)$values[$key]));
+  $old=$theme[$key]??$default;
+  if($size===$old)continue;
+  $theme[$key]=$size;
+  if(is_array($draft)&&($draft[$key]??$default)==$old)$draft[$key]=$size;
+ }
+ update_option('ff_design',$theme);
+ if(is_array($draft))update_user_meta(get_current_user_id(),'_ff_design_draft',$draft);
+}
 function ff_design_fields(){
  $effects=['fade'=>'تلاشي','rise'=>'من أسفل','down'=>'من أعلى','right'=>'من اليمين','left'=>'من اليسار','zoom'=>'اقتراب','out'=>'ابتعاد','wipe'=>'كشف من اليمين'];
  $fields=[
@@ -20,7 +49,7 @@ function ff_design_fields(){
  'الفوتر'=>['footText'=>['النص','#ffffff'],'icons'=>['لون الأيقونات','#ffffff'],'iconSize'=>['حجم الأيقونات',14,32,20],'footLogo'=>['حجم الشعار',26,112,54],'footOrder'=>['ترتيب العناصر',['reverse'=>'التواصل أولًا','social'=>'الأيقونات أولًا','brand'=>'الشعار أولًا']]]
  ];
  foreach(['d'=>'الكمبيوتر','m'=>'الموبايل'] as $p=>$device)$fields['مقاسات '.$device]=[
- $p.'Body'=>['النص',12,26,16],$p.'Review'=>['حجم خط التقييمات (بكسل)',12,$p==='m'?26:32,$p==='m'?16:20],$p.'Head'=>['عناوين الأقسام',16,56,26],$p.'Hero'=>['عنوان المقدمة',26,124,$p==='m'?54:102],$p.'Logo'=>['حجم الشعار',24,76,40],$p.'Button'=>['ارتفاع الزر',40,80,48],$p.'Space'=>['مسافة الأقسام',0,150,68],$p.'Card'=>['مساحة البطاقة الداخلية',8,60,24]];
+ $p.'Body'=>['النص',12,26,16],$p.'Review'=>array_replace(ff_review_sizes()[$p.'Review'],[0=>'حجم خط التقييمات (بكسل)']),$p.'Head'=>['عناوين الأقسام',16,56,26],$p.'Hero'=>['عنوان المقدمة',26,124,$p==='m'?54:102],$p.'Logo'=>['حجم الشعار',24,76,40],$p.'Button'=>['ارتفاع الزر',40,80,48],$p.'Space'=>['مسافة الأقسام',0,150,68],$p.'Card'=>['مساحة البطاقة الداخلية',8,60,24]];
  foreach(ff_blocks() as $id=>$label){
   $fields['الأقسام']['hide_'.$id]=['إخفاء '.$label,'check'];
   $fields['الأقسام']['bg_'.$id]=['خلفية '.$label,$id==='footer'?'#000000':'#ffffff'];

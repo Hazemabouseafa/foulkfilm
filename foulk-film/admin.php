@@ -36,10 +36,10 @@ add_action('admin_enqueue_scripts',function(){
  if(($_GET['page']??'')!=='foulk')return;
  wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.15.0');
  wp_add_inline_style('ff-plex',".wrap.ff,.wrap.ff *:not(.dashicons),#wpbody .wrap.ff .pane :is(input,textarea,button,select){font-family:'IBM Plex Sans Arabic',sans-serif!important}");
- wp_enqueue_style('ff-console',get_theme_file_uri('console.css'),['ff-plex'],'2.4.1');
+ wp_enqueue_style('ff-console',get_theme_file_uri('console.css'),['ff-plex'],'2.5.4');
  $media=in_array($_GET['section']??'',['hero','teacher','design','settings'],true)&&current_user_can('upload_files');
  if($media)wp_enqueue_media();
- wp_enqueue_script('ff-console',get_theme_file_uri('console.js'),$media?['media-editor']:[],'2.5.0',true);
+ wp_enqueue_script('ff-console',get_theme_file_uri('console.js'),$media?['media-editor']:[],'2.5.4',true);
  if(!isset(ff_groups()[sanitize_key($_GET['section']??'')]))return;
  wp_enqueue_script('ff-controls',get_theme_file_uri('controls.js'),[],'2.1.0',true);
  wp_enqueue_style('ff-controls',get_theme_file_uri('controls.css'),[],'1.7.0');
@@ -76,6 +76,7 @@ add_action('admin_init',function(){
  }elseif($g==='reviews'){
  $rows=[];foreach($post['r']??[] as $r){$q=sanitize_textarea_field($r['quote']??'');if($q&&!isset($r['delete']))$rows[]=['quote'=>$q,'author'=>sanitize_text_field($r['author']),'course'=>sanitize_text_field($r['course'])];}
  if(!$rows)wp_die('احتفظ بتقييم واحد على الأقل.');update_option('foulk_reviews',$rows);
+ ff_save_review_sizes($post['reviewSize']??null);
  }elseif(isset(ff_schema()['fields'][$g])){
  $v=ff_per($g)?$cs[$c]:get_option('foulk_site',[]);
  $input=ff_prepare_fields($g,$post,array_replace(ff_site(),$cs[$c]));
@@ -115,7 +116,9 @@ function ff_content_form($g,$c,$v,$cs){
  echo '<form method="post" class="pane" data-dirty>';wp_nonce_field('ff_'.$g.'_'.$c);
  if($g==='reviews'){
  echo '<script type="application/json" id="ff-programs">'.ff_json(array_values(array_map(fn($item)=>$item['courseName']??ff_site()['courseName'],$cs))).'</script>';
- $rs=ff_reviews();array_unshift($rs,['quote'=>'','author'=>'','course'=>'']);foreach($rs as $i=>$r){echo '<details class="pane"><summary>'.esc_html($r['author']?:'إضافة تقييم').'</summary>';foreach(['author'=>'الاسم والدولة','course'=>'البرنامج','quote'=>'التقييم'] as $k=>$l)echo '<label>'.$l.'<textarea rows="'.($k==='quote'?5:1).'" name="r['.$i.']['.$k.']">'.esc_textarea($r[$k]).'</textarea></label>';if($i)echo '<label><input type="checkbox" name="r['.$i.'][delete]"> حذف التقييم عند الحفظ</label>';echo '</details>';}
+ $rs=ff_reviews();
+ if(ff_access('design'))ff_review_controls($rs[0]['quote']??'');
+ array_unshift($rs,['quote'=>'','author'=>'','course'=>'']);foreach($rs as $i=>$r){echo '<details class="pane"><summary>'.esc_html($r['author']?:'إضافة تقييم').'</summary>';foreach(['author'=>'الاسم والدولة','course'=>'البرنامج','quote'=>'التقييم'] as $k=>$l)echo '<label>'.$l.'<textarea rows="'.($k==='quote'?5:1).'" name="r['.$i.']['.$k.']">'.esc_textarea($r[$k]).'</textarea></label>';if($i)echo '<label><input type="checkbox" name="r['.$i.'][delete]"> حذف التقييم عند الحفظ</label>';echo '</details>';}
  }else{
  ff_editor($g,$v);
  }
