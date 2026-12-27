@@ -6,7 +6,16 @@ require_once __DIR__.'/analytics.php';
 require_once __DIR__.'/presentation.php';
 function ff_read($name){return file_get_contents(__DIR__.'/'.$name);}
 function ff_schema(){static $s; return $s??=json_decode(ff_read('data.json'),true);}
-function ff_site(){return array_replace(ff_schema()['values'],get_option('foulk_site',[]));}
+function ff_site(){
+ $v=array_replace(ff_schema()['values'],get_option('foulk_site',[]));
+ if(!isset($v['worldCountries'])){
+  $names=[];
+  foreach(range(51,63) as $i)$names[]=$v['B'.$i]??'';
+  $v['worldCountries']=implode("
+",array_unique(array_filter($names)));
+ }
+ return $v;
+}
 function ff_courses(){return get_option('foulk_courses',['masterclass'=>[]]);}
 function ff_reviews(){return get_option('foulk_reviews',json_decode(ff_read('reviews.json'),true));}
 add_action('after_setup_theme',function(){
@@ -81,10 +90,10 @@ function ff_render(){
  $logo=$v['logo']?:get_theme_file_uri('foulk.svg');
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.0.2');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.0.2');
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.1.0');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.1.0');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.0.2',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.1.0',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
@@ -123,6 +132,11 @@ function ff_render(){
    return $html;
   },$s);
   foreach(['msg1','msg2','msg3'] as $k)$s=str_replace('{{'.$k.'}}',ff_json($v[$k]),$s);
+  $s=preg_replace_callback('~\{\{worldTags\}\}(.*?)\{\{endWorldTags\}\}~s',function($m)use($v){
+   $tags='';
+   foreach(ff_lines($v['worldCountries']) as $country)$tags.=str_replace('{{countryName}}',esc_html($country),$m[1]);
+   return $tags;
+  },$s);
   $s=str_replace('{{review_script}}',ff_read('reviews.tpl'),$s);
   $reviews=ff_reviews();foreach($reviews as $i=>&$r){$r['num']=$i+1;$r['total']=count($reviews);}unset($r);
   $s=strtr($s,['{{reviews}}'=>ff_json($reviews),'{{endpoint}}'=>ff_json(rest_url('foulk/v1/waitlist')),'{{subtitle}}'=>ff_json($open?$v['available']:$v['none']),'{{countries}}'=>ff_json(ff_lines($v['countries']))]);

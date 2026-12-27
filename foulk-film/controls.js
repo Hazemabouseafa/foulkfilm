@@ -171,7 +171,7 @@
   new MutationObserver(draw).observe(dates.querySelector('.ff-rows'),{childList:true})
   draw()
  }
- const countries=field('countries')
+ const countries=field('worldCountries')||field('countries')
  if(countries){
   const items=new Set(countries.value.split('\n').filter(Boolean))
   const box=el('div','fc-countries'),select=el('select'),list=el('div','fc-chips')
@@ -181,7 +181,7 @@
   add.hidden=true
   const extra=el('div','fc-extra');extra.append(text,add)
   box.append(list,select,extra);countries.before(box);countries.hidden=true
-  if(countries.nextElementSibling)countries.nextElementSibling.hidden=true
+  if(countries===field('countries')&&countries.nextElementSibling)countries.nextElementSibling.hidden=true
   const names=new Set([...items,...'مصر|السعودية|الإمارات|العراق|سوريا|الأردن|فلسطين|لبنان|ليبيا|المغرب|الجزائر|تونس|البحرين|الكويت|قطر|عُمان|السودان|اليمن|جيبوتي|جزر القمر|موريتانيا|الصومال|تركيا|ألمانيا|فرنسا|كندا|بريطانيا|الولايات المتحدة'.split('|')])
   function draw(){
    list.replaceChildren();select.replaceChildren(new Option('إضافة دولة…',''))
@@ -192,7 +192,7 @@
    }
    for(const name of names)if(!items.has(name))select.add(new Option(name,name))
    select.add(new Option('دولة أخرى','__custom'))
-   countries.value=[...items].join('\n');text.hidden=add.hidden=true
+   const previous=countries.value;countries.value=[...items].join('\n');if(previous!==countries.value)notify(countries);text.hidden=add.hidden=true
   }
   text.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add.click()}}
   select.onchange=()=>{if(select.value==='__custom'){text.hidden=add.hidden=false;text.focus()}else if(select.value){items.add(select.value);draw()}}

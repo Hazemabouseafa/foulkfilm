@@ -40,7 +40,7 @@ add_action('admin_enqueue_scripts',function(){
  wp_enqueue_script('ff-console',get_theme_file_uri('console.js'),[],'2.0',true);
  if(in_array($_GET['section']??'',['hero','teacher','design','settings'],true)&&current_user_can('upload_files'))wp_enqueue_media();
  if(!isset(ff_groups()[sanitize_key($_GET['section']??'')]))return;
- wp_enqueue_script('ff-controls',get_theme_file_uri('controls.js'),[],'2.0',true);
+ wp_enqueue_script('ff-controls',get_theme_file_uri('controls.js'),[],'2.1.0',true);
  wp_enqueue_style('ff-controls',get_theme_file_uri('controls.css'),[],'1.7.0');
 });
 add_action('admin_init',function(){
@@ -91,6 +91,14 @@ add_action('admin_init',function(){
  if($k==='wa'&&!$x)wp_die('رابط واتساب مطلوب');
  $v[$k]=$x;
  }
+ if($g==='world'){
+  $countries=array_values(array_unique(ff_lines($v['worldCountries']??'')));
+  if(!$countries)wp_die('اختر دولة واحدة على الأقل.');
+  $v['worldCountries']=implode("
+",$countries);
+  if($v['worldCountries']!==ff_site()['worldCountries'])$v['B39']=(string)count($countries);
+ }
+ if($g==='dates'&&empty($v['projectLabel']))wp_die('أدخل وصف يوم عرض المشاريع.');
  if($g==='enroll'&&(!$v['total']||$v['taken']>$v['total']||!$v['start']||!$v['deadline']||($v['mode']==='auto'&&$v['deadline']<=$v['start'])))wp_die('راجع عدد المقاعد وتاريخ الفتح والإغلاق.');
  if($g==='dates'){
  $dates=ff_lines($v['sessions']);if(!$dates||$v['from']>=$v['to'])wp_die('راجع تواريخ المحاضرات وساعاتها');

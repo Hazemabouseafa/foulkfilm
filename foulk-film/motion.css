@@ -123,10 +123,12 @@ html,html body{background:#edf0ed}
 #testiQuote,#testiAuthor,#testiCourse{
  display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere
 }
-#testiQuote{
- line-height:1.65;height:8.25em;height:5lh;margin-bottom:0;
- -webkit-line-clamp:5;line-clamp:5
-}
+.ff-review-slot{display:grid;align-items:center;min-height:9.9em;min-height:6lh;line-height:1.65;font-size:16px}
+@media(min-width:640px){.ff-review-slot{font-size:20px}}
+#testiQuote{line-height:inherit;font-size:inherit;margin:0;text-align:start;-webkit-line-clamp:6;line-clamp:6}
+#testiQuote.short{text-align:center}
+.ff-review-slot.expanded #testiQuote{display:block;-webkit-line-clamp:unset;line-clamp:none}
+#testiFull p,#testiFull h2,#testiAuthor,#testiCourse{text-align:start}
 #testiMore{
  display:flex;align-items:center;width:max-content;height:38px;margin:0;
  background:transparent;color:#0c624b;font-size:15px;font-weight:700;
@@ -160,11 +162,11 @@ body,body *,#ff *,body input,body textarea,body select,body button{font-family:'
 body::before{opacity:.035!important}
 body .ff-mast,#ff .wrap .topbar{
  position:fixed;inset:0 0 auto;z-index:80;height:var(--nav-height);
- margin:0;background:#edf0ed;border-bottom:1px solid #15241c14;
+ margin:0;background:transparent;border:0;box-shadow:none;
  padding:0 clamp(22px,3vw,56px);display:flex;align-items:center;
  pointer-events:auto;box-sizing:border-box
 }
-#ff .wrap .topbar{padding-inline:max(20px,calc((100% - 780px)/2));justify-content:space-between}
+#ff .wrap .topbar{background:#edf0ed;padding-inline:max(20px,calc((100% - 780px)/2));justify-content:space-between}
 #ff .wrap{padding-top:calc(var(--nav-height) + 24px)}
 .ff-footer .ff-tax,.ff-footer .ff-tax a,.ff-footer a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;pointer-events:none;font:inherit!important}
 .ff-optional{display:grid;gap:14px;font-weight:600;font-size:14px}
@@ -238,7 +240,7 @@ html:has(.ff-mast){scroll-padding-top:10px}
  #testimonials article>div:first-child{font-size:34px;height:22px;margin-bottom:3px}
  #testimonials article>div:has(#testiAuthor){padding-top:9px;gap:4px}
  #testimonials article>div:has(>#testiProgress){margin-top:10px;height:4px}
- #testiQuote{line-height:1.55;height:7.75em;height:5lh}
+ .ff-review-slot{line-height:1.55;min-height:9.3em;min-height:6lh}
  #testiMore{height:36px}
  #testiCourse{margin-top:0}
 }
@@ -251,4 +253,38 @@ html:has(.ff-mast){scroll-padding-top:10px}
  #ff .ff-modal-body{padding:12px}
  #ff .ff-tier-btn{flex-wrap:wrap}
  #top .hero-title{font-size:46px}
+}
+#ff .wrap .ff-class-head{
+ position:static;display:flex;justify-content:space-between;align-items:center;
+ height:auto;min-height:44px;padding:0;margin:0 0 10px;background:transparent;border:0
+}
+#ff .main .speaker-card{display:block}
+#ff .main .speaker-photo{
+ float:right;float:inline-start;width:104px;height:auto;aspect-ratio:4/5;
+ margin:0 0 8px 16px;object-fit:cover
+}
+#ff .speaker-card .speaker-site-card{clear:both}
+@media(max-width:767px){
+ #ff .wrap:has(.ff-class-head){padding-top:8px}
+ #ff .wrap .ff-class-head{margin:0 0 6px}
+ #ff .wrap:has(.ff-class-head) .page-head{margin:0 0 10px!important;padding:0 0 8px!important;gap:5px}
+ #ff .page-head-stack{gap:4px}
+ #ff .page-head-stack h1{margin:0;line-height:1.45}
+ #ff .page-head-stack .cohort-toggle{min-height:30px;margin:0}
+ #ff .layout,#ff .main{gap:14px;margin-top:0}
+ #ff .wrap .box{padding:15px 14px}
+ #ff .box h3{margin-bottom:12px}
+ #ff .main .speaker-photo{width:76px;margin:0 0 6px 12px;border-radius:10px}
+ #ff .mini-tz{width:auto;max-width:100%;margin:0}
+ #ff .mini-tz #ffTzSelect{font-size:12px;width:auto;max-width:100%;min-height:27px;height:27px;line-height:1.4;padding-block:2px}
+ #ff .buy-meta,#ff .buy-meta-items{gap:6px}
+ #ff .buy-meta{margin-bottom:10px;padding-bottom:10px}
+ #ff .cd-grid>div,#ff .axes-list li,#ff .rule-card,#ff .day-row{padding:10px}
+ #top #stats>div>.grid{gap:10px}
+ #top #stats>div>.grid>div{padding:13px 8px}
+ #top #stats .max-w-4xl:has(.globe-frame){padding:16px}
+ #top #courses article .clapper-line+div{padding:16px}
+ #top #courses article .bg-neutral-50{padding:12px}
+ #top #courses article .mt-auto{gap:10px}
+ #waitlistForm label:has(input){padding-block:10px}
 }

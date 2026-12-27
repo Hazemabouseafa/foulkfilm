@@ -18,7 +18,31 @@
       dialog.setAttribute('aria-labelledby','testiName');
       dialog.innerHTML = '<header><h2 id="testiName"></h2><button type="button" aria-label="إغلاق" autofocus><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header><div tabindex="0"><small></small><p></p></div>';
       document.body.append(dialog);
+      const mobile = matchMedia('(max-width: 767px)');
+      const slot = document.createElement('div');
+      slot.className = 'ff-review-slot';
+      quote.before(slot);
+      slot.append(quote);
+      quote.dir = author.dir = course.dir = 'auto';
+      dialog.querySelector('p').dir = dialog.querySelector('h2').dir = 'auto';
+      let expanded = false;
+      function expand(open) {
+        expanded = open;
+        slot.classList.toggle('expanded',open);
+        more.textContent = open ? 'عرض أقل' : 'اقرأ المزيد';
+        more.setAttribute('aria-controls',mobile.matches?'testiQuote':'testiFull');
+        if(mobile.matches){
+          more.setAttribute('aria-expanded',String(open));
+          more.removeAttribute('aria-haspopup');
+        }else{
+          more.removeAttribute('aria-expanded');
+          more.setAttribute('aria-haspopup','dialog');
+        }
+      }
       function measure() {
+        if(expanded)return;
+        const lines = Math.round(quote.scrollHeight / parseFloat(getComputedStyle(quote).lineHeight));
+        quote.classList.toggle('short',lines<5);
         const clipped = quote.scrollHeight > quote.clientHeight + 1;
         more.style.visibility = clipped ? 'visible' : 'hidden';
         more.disabled = !clipped;
@@ -28,6 +52,15 @@
       document.fonts?.ready.then(measure);
       more.addEventListener('click', () => {
         clearTimeout(timer);
+        if(mobile.matches){
+          expand(!expanded);
+          if(!expanded){
+            measure();
+            if(card.getBoundingClientRect().top<0)card.scrollIntoView({block:'nearest',behavior:'instant'});
+            schedule();
+          }
+          return;
+        }
         if (window.innerWidth > document.documentElement.clientWidth)
           document.documentElement.classList.add('ff-review-gutter');
         dialog.querySelector('h2').textContent = author.textContent;
@@ -51,9 +84,15 @@
 
       function schedule() {
         clearTimeout(timer);
+        if(expanded)return;
         if (!dialog.open && !hovered && !drag && reviews.length > 1) timer = setTimeout(() => show(1), 6000);
       }
+      mobile.addEventListener('change',()=>{
+        if(dialog.open)dialog.close();
+        expand(false);measure();schedule();
+      });
       function show(step, swipe = false) {
+        expand(false);
         current = (current + step + reviews.length) % reviews.length;
         const review = reviews[current];
         quote.textContent = review.quote;

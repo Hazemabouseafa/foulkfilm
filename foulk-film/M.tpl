@@ -1596,7 +1596,7 @@
 <body>
   <div id="ff" dir="rtl" lang="ar">
     <div class="wrap">
-      <a class="home-back" href="{{home}}" data-home-link="true">{{M1}}</a>
+      <header class="ff-mast ff-class-head"><a href="{{home}}" aria-label="فُلك فيلم"><span class="ff-wordmark">{{brand_image}}</span></a><a class="home-back" href="{{home}}" data-home-link="true">{{M1}}</a></header>
       <div class="page-head">
         <div class="page-head-stack">
           <h1><span class="title-line title-line--top">{{M2}}</span><span class="title-line title-line--mid">{{M3}}</span><span class="title-line title-line--accent">{{M4}}</span></h1>
@@ -1658,6 +1658,7 @@
             <h3>{{M18}}</h3>
             <div class="speaker-card">
               <div>
+                <img class="speaker-photo" fetchpriority="low" decoding="async" src="{{photo}}data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='360' viewBox='0 0 300 360'%3E%3Crect width='300' height='360' fill='%23f5f6f4'/%3E%3Ccircle cx='150' cy='135' r='56' fill='%23145c4b' opacity='0.18'/%3E%3Cpath d='M65 320c10-62 46-95 85-95s75 33 85 95' fill='%23145c4b' opacity='0.22'/%3E%3Ctext x='150' y='342' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%230a0a0a'%3EAli Hegazy%3C/text%3E%3C/svg%3E{{endphoto}}" alt="علي حجازي" />
                 <div class="speaker-badge">{{teacher}}</div>
                 <p>{{M19}}</p>
                 <a class="speaker-site-card" href="{{website}}" target="_blank" rel="noopener noreferrer">
@@ -1673,7 +1674,6 @@
                   </span>
                 </a>
               </div>
-              <img class="speaker-photo" loading="lazy" decoding="async" src="{{photo}}data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='360' viewBox='0 0 300 360'%3E%3Crect width='300' height='360' fill='%23f5f6f4'/%3E%3Ccircle cx='150' cy='135' r='56' fill='%23145c4b' opacity='0.18'/%3E%3Cpath d='M65 320c10-62 46-95 85-95s75 33 85 95' fill='%23145c4b' opacity='0.22'/%3E%3Ctext x='150' y='342' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%230a0a0a'%3EAli Hegazy%3C/text%3E%3C/svg%3E{{endphoto}}" alt="علي حجازي" />
             </div>
           </section>
 

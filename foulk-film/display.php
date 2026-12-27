@@ -23,7 +23,7 @@ function ff_display($v){
  $first=ff_at($dates[0]);$last=ff_at(end($dates));$demo=ff_at($v['demo']);$deadline=ff_at($v['deadline']);
  $v['A5']=$short($deadline).' '.$deadline->format('Y');$v['lastLabel']=$v['A4'].' '.$short($deadline);
  $v['B21']=($first->format('Y-m')===$last->format('Y-m')?$first->format('j'):$short($first)).' – '.$short($last).' (عرض المشاريع: '.$short($demo).')';
- $v['Mnew4']='يوم إضافي لعرض ومناقشة مشاريع المشاركين: '.$day($demo).' '.$short($demo);
+ $v['Mnew4']=rtrim($v['projectLabel'],': ').': '.$day($demo).' '.$short($demo);
  $clock=fn($t)=>$t->format('g:i').' '.($t->format('H')<12?'ص':'م');
  $start=ff_at('2000-01-01 '.$v['from']);$end=ff_at('2000-01-01 '.$v['to']);
  $v['Gnew6']=$clock($start).' – '.$clock($end);$v['time']=$v['Gnew6'].' بتوقيت مصر';

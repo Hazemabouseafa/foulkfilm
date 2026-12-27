@@ -395,16 +395,16 @@
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 max-w-4xl mx-auto mb-10 text-center">
           <div class="bg-surface border border-ink/15 rounded-2xl p-5 shadow-[0_4px_16px_rgba(10,10,10,0.05)]">
-            <span class="block text-3xl sm:text-4xl font-bold text-ink mb-1">{{B35}}</span>
-            <span class="text-xs sm:text-sm font-medium text-muted">{{B36}}</span>
-          </div>
-          <div class="bg-surface border border-ink/15 rounded-2xl p-5 shadow-[0_4px_16px_rgba(10,10,10,0.05)]">
             <span class="block text-3xl sm:text-4xl font-bold text-ink mb-1">{{B37}}</span>
             <span class="text-xs sm:text-sm font-medium text-muted">{{B38}}</span>
           </div>
           <div class="bg-surface border border-ink/15 rounded-2xl p-5 shadow-[0_4px_16px_rgba(10,10,10,0.05)]">
             <span class="block text-3xl sm:text-4xl font-bold text-ink mb-1">{{B39}}</span>
             <span class="text-xs sm:text-sm font-medium text-muted">{{B40}}</span>
+          </div>
+          <div class="bg-surface border border-ink/15 rounded-2xl p-5 shadow-[0_4px_16px_rgba(10,10,10,0.05)]">
+            <span class="block text-3xl sm:text-4xl font-bold text-ink mb-1">{{B35}}</span>
+            <span class="text-xs sm:text-sm font-medium text-muted">{{B36}}</span>
           </div>
           <div class="bg-surface border border-ink/15 rounded-2xl p-5 shadow-[0_4px_16px_rgba(10,10,10,0.05)]">
             <span class="block text-3xl sm:text-4xl font-bold text-ink mb-1">{{B41}}</span>
@@ -471,19 +471,7 @@
               </div>
 
               <div class="flex flex-wrap gap-2" aria-label="الدول العربية الـ13 المشاركة">
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B51}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B52}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B53}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B54}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B55}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B56}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B57}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B58}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B59}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B60}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B61}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B62}}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{B63}}</span>
+                {{worldTags}}<span class="px-3.5 py-1.5 rounded-full bg-neutral-100 border border-ink/15 text-xs sm:text-sm font-medium text-ink">{{countryName}}</span>{{endWorldTags}}
               </div>
             </div>
           </div>

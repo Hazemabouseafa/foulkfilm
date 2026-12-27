@@ -81,6 +81,8 @@ function ff_editor($g,$v){
     echo '<input type="'.($type==='image'?'url':esc_attr($type)).'" '.$att.' value="'.esc_attr($val).'" '.(in_array($type,['image','url'])?'placeholder="https://…"':'').'>';
     if($type==='image')echo '<button type="button" class="button mediaPick" data-default="'.esc_url($k==='logo'?get_theme_file_uri('foulk-logo.png'):'').'" data-target="field-'.$k.'">اختيار صورة من المكتبة</button>';
    }
+   if($k==='projectLabel')echo '<small>يُضاف اليوم والتاريخ تلقائيًا بعد الجملة.</small>';
+   if($k==='worldCountries')echo '<small>إضافة دولة أو حذفها يحدّث عدّاد الدول تلقائيًا. قائمة نموذج الانتظار مستقلة.</small>';
    if($k==='countries')echo '<small>اكتب اسم كل دولة في سطر منفصل.</small>';
    if($k==='trainingHours'&&!isset($v['hoursUnified'])&&$v['trainingHours']!==$v['B41'])echo '<small>تعرض نسخة الانتظار حاليًا '.esc_html($v['B41']).'. حفظ الإحصائيات يوحّد الرقم في النسختين.</small>';
    if($k==='taken')echo '<small id="ff-left" aria-live="polite"></small>';
