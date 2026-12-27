@@ -67,6 +67,7 @@
   for(const p of ['d','m']){
    css+='@media ('+(p==='d'?'min-width:768px':'max-width:767px')+'){'
    set(p+'Body',text,'font-size','px');set(p+'Head','#top h2,#ff h3,#ff .page-head h1','font-size','px')
+   set(p+'Review','#testimonials .ff-review-slot,#testiFull p','font-size','px')
    set(p+'Hero','#top .hero-title','font-size','px')
    for(const prop of ['width','height'])set(p+'Logo','.ff-mast .ff-wordmark,#ff .brand .logo',prop,'px')
    set(p+'Button',controls,'min-height','px');set(p+'Space','#top > section','padding-block','px')

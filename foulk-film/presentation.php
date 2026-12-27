@@ -36,7 +36,7 @@ function ff_presentation($html,$v,$key,$guide){
  $options=$key==='home'?[]:(ff_courses()[$key]['options']??[]);
  if($theme||$preview||$options){
   $config=['theme'=>$theme,'options'=>$options,'preview'=>$preview];
-  $meta.='<script>window.ffStyle='.ff_json($config).'</script><script defer src="'.esc_url(get_theme_file_uri('appearance.js')).'?v=2.3.0"></script>';
+  $meta.='<script>window.ffStyle='.ff_json($config).'</script><script defer src="'.esc_url(get_theme_file_uri('appearance.js')).'?v=2.3.3"></script>';
  }
  return $meta?str_replace('</head>',$meta.'</head>',$html):$html;
 }
