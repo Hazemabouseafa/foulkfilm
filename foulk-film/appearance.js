@@ -114,10 +114,7 @@
   addEventListener('message',e=>{
    if(e.origin!==location.origin||e.source!==parent||!e.data?.ffPreview)return
    render(e.data.ffPreview)
-   if(e.data.sample&&hero&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    const d=e.data.ffPreview
-    if(d.motion!=='off')hero.animate([{opacity:.4,transform:d.motion==='fade'?'none':d.motion==='zoom'?'scale(.96)':'translateY('+(d.strength??12)+'px)'},{opacity:1,transform:'none'}],{duration:+d.speed||420})
-   }
+   if(e.data.sample)window.dispatchEvent(new CustomEvent('ff-replay',{detail:e.data.sample}))
   })
   document.addEventListener('click',e=>{if(e.target.closest('a:not([href^="#"]),#ffGoForm,#wlSubmit')){e.preventDefault();e.stopImmediatePropagation()}},true)
   document.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation()},true)

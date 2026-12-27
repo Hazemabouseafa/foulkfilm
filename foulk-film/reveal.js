@@ -16,21 +16,45 @@
   }
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- if(window.ffStyle?.theme.motion==='off')return
+ const settings=()=>window.ffStyle?.theme||{}
+ const hero=document.querySelector('#top > section:first-child > div:first-child')
+ const targets=[...document.querySelectorAll('#courses article,#stats > div > .text-center:not(.grid),#testimonials article,#ff .main > section')]
+ const active=new WeakMap()
+ function enter(el,intro=false){
+  if(!el||!el.animate)return
+  active.get(el)?.cancel()
+  const d=settings(),effect=intro?d.heroMotion:d.motion
+  if(reduce.matches||d.motion==='off'||effect==='still')return
+  const n=Number(d.strength??(intro?10:12))
+  const transforms={fade:'none',down:'translateY(-'+n+'px)',left:'translateX(-'+n+'px)',right:'translateX('+n+'px)',zoom:'scale('+(1-n/300)+')',out:'scale('+(1+n/300)+')'}
+  const curves={soft:'cubic-bezier(.22,.75,.22,1)',smooth:'ease-in-out',linear:'linear',spring:'cubic-bezier(.24,1.42,.5,1)'}
+  const frames=effect==='wipe'?[{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0)'}]:
+   [{opacity:intro||effect==='fade'?0:.68,transform:transforms[effect]||'translateY('+n+'px)'},{opacity:1,transform:'none'}]
+  active.set(el,el.animate(frames,{duration:+d.speed||(intro?550:420),easing:curves[d.ease]||(intro?'ease-out':curves.soft)}))
+ }
+ enter(hero,true)
+ if(window.ffStyle?.preview){
+  let sample
+  window.addEventListener('ff-replay',({detail})=>{
+   active.get(sample)?.cancel()
+   const visible=el=>{const r=el.getBoundingClientRect();return r.height&&r.top<innerHeight&&r.bottom>0}
+   const intro=detail==='heroMotion'
+   sample=intro&&hero&&visible(hero)?hero:targets.find(visible)||hero||document.querySelector('#ff .main')
+   enter(sample,intro)
+  })
+ }
+ if(settings().motion==='off'&&!window.ffStyle?.preview)return
  if(window.IntersectionObserver && Element.prototype.animate){
   const observer=new IntersectionObserver(entries=>{
    for(const {target,isIntersecting,boundingClientRect} of entries){
     if(!isIntersecting)continue
     observer.unobserve(target)
-    const d=window.ffStyle?.theme||{}
-    const transform=d.motion==='fade'?'none':d.motion==='zoom'?'scale('+(1-(d.strength??12)/300)+')':'translateY('+(d.strength??12)+'px)'
-    if(!reduce.matches && d.motion!=='off' && boundingClientRect.top>innerHeight*.62)
-     target.animate([{opacity:.68,transform},{opacity:1,transform:'none'}],
-      {duration:+d.speed||420,easing:'cubic-bezier(.22,.75,.22,1)'})
+    if(boundingClientRect.top>innerHeight*.62)enter(target)
    }
   })
-  document.querySelectorAll('#courses article,#stats > div > .text-center:not(.grid),#testimonials article,#ff .main > section').forEach(el=>observer.observe(el))
+  targets.forEach(el=>observer.observe(el))
  }
+ if(settings().motion==='off')return
  if(!window.gsap||!document.getElementById('stats'))return
  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
   const reset=countStats()

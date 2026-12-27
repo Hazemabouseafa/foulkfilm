@@ -37,7 +37,7 @@ add_action('admin_enqueue_scripts',function(){
  wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.15.0');
  wp_add_inline_style('ff-plex',".wrap.ff,.wrap.ff *:not(.dashicons),#wpbody .wrap.ff .pane :is(input,textarea,button,select){font-family:'IBM Plex Sans Arabic',sans-serif!important}");
  wp_enqueue_style('ff-console',get_theme_file_uri('console.css'),['ff-plex'],'2.0');
- wp_enqueue_script('ff-console',get_theme_file_uri('console.js'),[],'2.0',true);
+ wp_enqueue_script('ff-console',get_theme_file_uri('console.js'),[],'2.3.0',true);
  if(in_array($_GET['section']??'',['hero','teacher','design','settings'],true)&&current_user_can('upload_files'))wp_enqueue_media();
  if(!isset(ff_groups()[sanitize_key($_GET['section']??'')]))return;
  wp_enqueue_script('ff-controls',get_theme_file_uri('controls.js'),[],'2.1.0',true);

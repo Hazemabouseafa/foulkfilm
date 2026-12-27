@@ -139,11 +139,6 @@
     .hero-title .accent-word {
       font-family: 'IBM Plex Sans Arabic', sans-serif !important;
       font-weight: 700 !important;
-      -webkit-text-stroke: 0.5px currentColor;
-      paint-order: stroke fill;
-    }
-    .hero-title .accent-word {
-      -webkit-text-stroke: 0.65px #116c51;
     }
     .hero-line {
       display: block;

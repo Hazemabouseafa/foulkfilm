@@ -71,6 +71,9 @@
  for(const btn of all('[data-width]'))btn.onclick=()=>{width=+btn.dataset.width;scale()}
  const inputs=all('[data-key]')
  const orders=all('.ff-order')
+ let sampleKey='heroMotion'
+ const replay=q('[data-replay]')
+ if(replay)replay.onclick=()=>update(sampleKey)
  function update(sample=false){
   if(!form||!frame.contentWindow)return
   const theme={}
@@ -103,7 +106,9 @@
    input.removeAttribute('data-auto')
    const out=input.parentNode.querySelector('output')
    if(out)out.textContent=input.value
-   update(['motion','speed','strength'].includes(input.dataset.key))
+   const key=input.dataset.key
+   if(key==='heroMotion'||key==='motion')sampleKey=key
+   update(['motion','heroMotion','ease','speed','strength'].includes(key)?sampleKey:false)
   }
   input.parentNode.querySelector('[data-reset]').onclick=()=>{reset(input);update()}
  }

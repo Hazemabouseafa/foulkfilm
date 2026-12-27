@@ -2,6 +2,7 @@
 defined('ABSPATH')||exit;
 function ff_blocks(){return ['hero'=>'المقدمة','courses'=>'البرامج','stats'=>'رحلتنا بالأرقام','world'=>'الكرة الأرضية','testimonials'=>'التقييمات','about'=>'عن البرنامج','topics'=>'المحاور','teacher'=>'المحاضر','calendar'=>'المحاضرات','faq'=>'الأسئلة الشائعة','footer'=>'الفوتر'];}
 function ff_design_fields(){
+ $effects=['fade'=>'تلاشي','rise'=>'من أسفل','down'=>'من أعلى','right'=>'من اليمين','left'=>'من اليسار','zoom'=>'اقتراب','out'=>'ابتعاد','wipe'=>'كشف من اليمين'];
  $fields=[
  'الخطوط'=>[
  'font'=>['خط الموقع',['plex'=>'IBM Plex Sans Arabic','system'=>'خط الجهاز','tahoma'=>'Tahoma','arial'=>'Arial','custom'=>'خط مخصص']],
@@ -11,7 +12,11 @@ function ff_design_fields(){
  'الألوان والخلفية'=>['primary'=>['اللون الأساسي','#116c51'],'second'=>['اللون الثانوي','#ebc646'],'text'=>['النصوص','#111111'],'links'=>['الروابط','#116c51'],'base'=>['لون الخلفية','#fafaf8'],'gradient'=>['نهاية التدرج','#ffffff'],'image'=>['رابط صورة الخلفية','url'],'grain'=>['قوة الملمس ٪',0,50,4]],
  'الشعار'=>['lightLogo'=>['رابط الشعار للخلفية الفاتحة','url'],'darkLogo'=>['رابط الشعار للخلفية الداكنة','url'],'place'=>['المحاذاة',['flex-start'=>'يمين','center'=>'وسط','flex-end'=>'يسار']]],
  'الأزرار والبطاقات'=>['button'=>['خلفية الزر','#116c51'],'btnText'=>['نص الزر','#ffffff'],'hover'=>['عند مرور المؤشر','#103e31'],'btnRadius'=>['استدارة الزر',0,60,32],'btnBorder'=>['لون حدود الزر','#116c51'],'surface'=>['خلفية البطاقة','#ffffff'],'radius'=>['استدارة البطاقات',0,50,16],'stroke'=>['لون الحدود','#111111'],'shadow'=>['حجم الظل',0,18,6]],
- 'الحركة'=>['motion'=>['حركة الظهور',['off'=>'إيقاف الحركة','fade'=>'تلاشي','rise'=>'صعود خفيف','zoom'=>'اقتراب خفيف']],'speed'=>['المدة بالمللي ثانية',100,1200,420,10],'strength'=>['قوة الحركة',0,50,12]],
+ 'الحركة'=>[
+  'motion'=>['حركة الأقسام',$effects+['still'=>'بدون حركة للأقسام','off'=>'إيقاف كل الحركات']],
+  'heroMotion'=>['مقدمة الرئيسية',$effects+['still'=>'بدون حركة']],
+  'ease'=>['إيقاع الحركة',['soft'=>'بداية سريعة ونهاية هادئة','smooth'=>'بداية ونهاية هادئة','linear'=>'سرعة ثابتة','spring'=>'ارتداد خفيف']],
+  'speed'=>['المدة بالمللي ثانية',100,1200,420,10],'strength'=>['قوة الحركة',0,50,12]],
  'الفوتر'=>['footText'=>['النص','#ffffff'],'icons'=>['لون الأيقونات','#ffffff'],'iconSize'=>['حجم الأيقونات',14,32,20],'footLogo'=>['حجم الشعار',26,112,54],'footOrder'=>['ترتيب العناصر',['reverse'=>'التواصل أولًا','social'=>'الأيقونات أولًا','brand'=>'الشعار أولًا']]]
  ];
  foreach(['d'=>'الكمبيوتر','m'=>'الموبايل'] as $p=>$device)$fields['مقاسات '.$device]=[
@@ -80,6 +85,7 @@ function ff_studio($c){
    echo '<button type="button" data-reset title="استعادة الافتراضي" aria-label="استعادة '.$name.'">'.ff_icon('undo').'</button></div>';
    if(str_starts_with($k,'pad_'))echo '</details>';
   }
+  if($label==='الحركة')echo '<p>تلقائي يستخدم الصعود الخفيف. المدة والقوة والإيقاع تنطبق على المقدمة والأقسام.</p><button type="button" class="button" data-replay>إعادة معاينة الحركة</button>';
   echo '</details>';
  }
  echo '<button type="button" class="button" data-defaults>استعادة التصميم الأصلي</button><div class="save"><button class="button" name="draft">حفظ مسودة</button> <button class="button button-primary" name="publish" data-confirm="نشر هذا التصميم على الموقع؟">نشر التصميم</button></div></form>';ff_preview($c);echo '</div>';
