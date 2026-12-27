@@ -732,21 +732,31 @@
       white-space: nowrap;
     }
     #ff .cal-topics-wrap {
+      --topic-gap: 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 2px 3px;
+      gap: 2px var(--topic-gap);
+      overflow: hidden;
       flex: 1 1 auto;
       min-width: 0;
     }
     #ff .cal-topic-item {
-      white-space: nowrap;
+      position: relative;
+      max-width: 100%;
+      overflow-wrap: anywhere;
       letter-spacing: -0.01em;
     }
-    #ff .cal-topic-item:not(:last-child)::after {
+    /* Center each dash in the gap. At a line start it falls outside the row. */
+    #ff .cal-topic-item + .cal-topic-item::before {
       content: "–";
+      position: absolute;
+      inset-inline-end: 100%;
+      inset-block: 0;
+      width: var(--topic-gap);
+      display: grid;
+      place-items: center;
       color: var(--muted);
-      margin: 0 3px;
       font-size: 0.78rem;
     }
     @media (max-width: 640px) {
@@ -754,8 +764,8 @@
         font-size: 0.79rem;
         gap: 3px 4px;
       }
-      #ff .cal-topic-item:not(:last-child)::after {
-        margin: 0 2px;
+      #ff .cal-topics-wrap {
+        --topic-gap: 16px;
       }
     }
     #ff .cal-active-info small {
