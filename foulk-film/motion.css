@@ -265,6 +265,7 @@ html:has(.ff-mast){scroll-padding-top:10px}
 #ff #ffBuy #ffTzSelect{width:100%;max-width:100%}
 #ff .wrap:not(.ff-guide):has(.ff-class-head){padding-bottom:clamp(48px,6vw,88px)}
 #ff .wrap .ff-class-head+.page-head{margin-top:18px}
+#ff .wrap:not(.ff-guide) .ff-class-head+.page-head{padding-top:8px!important}
 #ff .wrap .ff-class-head+.page-head h1{line-height:1.45}
 #ff .wrap .ff-class-head+.page-head .title-line{white-space:normal}
 #ff .main .axes-list li{line-height:1.6}
@@ -278,7 +279,7 @@ html:has(.ff-mast){scroll-padding-top:10px}
 @media(max-width:767px){
  #ff .wrap:has(.ff-class-head){padding-top:8px}
  #ff .wrap .ff-class-head{margin:0 0 12px}
- #ff .wrap:not(.ff-guide):has(.ff-class-head) .page-head{margin:0 0 10px!important;padding:0 0 8px!important;gap:5px}
+ #ff .wrap:not(.ff-guide):has(.ff-class-head) .page-head{margin:0 0 10px!important;padding:4px 0 8px!important;gap:5px}
  #ff .page-head-stack{gap:4px}
  #ff .page-head-stack h1{margin:0;line-height:1.45}
  #ff .page-head-stack .cohort-toggle{min-height:30px;margin:0}
