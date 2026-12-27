@@ -1321,22 +1321,7 @@
     }
 
 
-    #ff .cal-extra-banner {
-      margin-top: 14px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      background: #fff6d5;
-      border: 1px solid #e4c550;
-      color: var(--teal-dark);
-      font-size: 0.9rem;
-      font-weight: 700;
-      text-align: right;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+
 
 
     /* نافذة التسجيل من خطوتين */

@@ -1598,46 +1598,6 @@
       font-weight: 700;
       min-height: 1.2em;
     }
-    #ff .extra-session-card {
-      margin-top: 12px;
-      padding: 18px 20px;
-      border-radius: 14px;
-      background: #ffffff;
-      border: 1px solid rgba(20, 20, 20, 0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    #ff .extra-session-card .day-meta strong {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--ink);
-    }
-    #ff .extra-session-card .day-meta span {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--teal);
-      margin-top: 4px;
-    }
-    #ff .extra-session-card .day-meta span {
-      color: var(--ink);
-    }
-    #ff .extra-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(17, 108, 81, 0.14);
-      border: 1px solid rgba(17, 108, 81, 0.35);
-      color: var(--teal-dark);
-      font-size: 0.74rem;
-      font-weight: 700;
-      margin-right: 6px;
-    }
-    @media (max-width: 700px) {
-      #ff .extra-session-card { grid-template-columns: 1fr; }
-    }
     @media (max-width: 700px) {
       #ff .rules-grid { grid-template-columns: 1fr; }
       #ff .day-row { grid-template-columns: 1fr; }
@@ -1715,12 +1675,9 @@
           <h3>{{Gnew25}}</h3>
           
           <div class="schedule-list" id="ffScheduleList"></div>
-          <div class="extra-session-card" id="ffExtraSession">
-            <div class="day-meta">
-              <strong>{{extraTitle}}</strong>
-              <span>{{Gnew26}}</span>
-            </div>
-          </div>
+          <button type="button" class="cal-extra-banner" id="ffExtraSession">
+            <span>{{extraTitle}} · <span id="ffExtraDate">{{Gnew26}}</span></span>
+          </button>
           <div class="cal-box" id="ffCalS" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(20,20,20,0.12);">
             <div class="cal-stripe" aria-hidden="true"></div>
             <div class="cal-head">
@@ -1775,7 +1732,7 @@ cfg.months=[...new Set(slots.map(s=>s.date.slice(0,7)))].sort().map(key=>{
  const date=new Date(key+'-01T12:00:00Z'),year=date.getUTCFullYear(),month=date.getUTCMonth();
  return {key,year,month,title:date.toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'Africa/Cairo'}),days:new Date(Date.UTC(year,month+1,0)).getUTCDate()}
 });
-document.querySelector('#ffExtraSession span').textContent=cfg.show.dow+'، '+cfg.show.dateLabel;
+document.getElementById('ffExtraDate').textContent=cfg.show.dow+'، '+cfg.show.dateLabel;
 
 
       let selectedDate = cfg.sessions[0].date;
@@ -1826,9 +1783,7 @@ document.querySelector('#ffExtraSession span').textContent=cfg.show.dow+'، '+cf
 
         if (extraEl && cfg.extraSession) {
           const isExtra = selectedDate === cfg.extraSession.date;
-          extraEl.style.borderColor = isExtra ? "var(--ink)" : "rgba(20, 20, 20, 0.22)";
-          extraEl.style.borderStyle = isExtra ? "solid" : "dashed";
-          extraEl.style.cursor = "pointer";
+          extraEl.setAttribute('aria-pressed',String(isExtra));
           extraEl.onclick = () => {
             selectedDate = cfg.extraSession.date;
             monthIdx = cfg.months.findIndex(m=>selectedDate.startsWith(m.key));
