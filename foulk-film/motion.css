@@ -170,7 +170,10 @@ body .ff-mast,#ff .wrap .topbar{
 #ff .wrap{padding-top:calc(var(--nav-height) + 24px)}
 .ff-footer .ff-tax,.ff-footer .ff-tax a,.ff-footer a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;pointer-events:none;font:inherit!important}
 .ff-optional{display:grid;gap:14px;font-weight:600;font-size:14px}
-.ff-optional input,.ff-optional textarea{display:block;width:100%;margin-top:6px;padding:9px 12px;font-weight:400;background:white;border:1px solid #14291d38;border-radius:10px}
+.ff-optional select,.ff-optional textarea{display:block;width:100%;margin-top:6px;padding:9px 12px;font-weight:400;background:white;border:1px solid #14291d38;border-radius:10px}
+#wlCity{min-height:44px;cursor:pointer}
+#wlCity:invalid{color:#59665f}
+#wlCity option{color:#141414}
 @media(max-width:680px){html{--nav-height:60px}}
 #top .hero-title .hero-line:first-child{color:#000;-webkit-text-stroke:0}
 body .ff-mast{position:absolute}

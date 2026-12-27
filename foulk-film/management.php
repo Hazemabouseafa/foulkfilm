@@ -144,7 +144,7 @@ function ff_settings_ui($g,$c,$v){
   echo '<h2>الصيانة</h2><label><input type="checkbox" name="maintenance" '.checked(!empty($settings['maintenance']),true,false).'> عرض صفحة صيانة للزوار</label><label>رسالة الزوار<textarea name="message">'.esc_textarea($settings['message']??'').'</textarea></label><h2>محركات البحث ومشاركة الروابط</h2>';
   foreach(['home'=>'الرئيسية',$c=>'البرنامج','guide_'.$c=>'دليل الدورة'] as $key=>$title){
    echo '<details><summary>'.$title.'</summary>';
-   foreach(['title'=>'العنوان','description'=>'الوصف','image'=>'رابط صورة المشاركة'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="'.($k==='image'?'url':'text').'" value="'.esc_attr($settings['pages'][$key][$k]??'').'"></label>';
+   foreach(['title'=>'عنوان المشاركة','description'=>'الوصف','image'=>'رابط صورة المشاركة (الافتراضي شعار فُلك)'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="'.($k==='image'?'url':'text').'" value="'.esc_attr($settings['pages'][$key][$k]??'').'"></label>';
    echo '</details>';
   }
  }

@@ -288,7 +288,7 @@
             <button
               id="waitlistToggle"
               type="button"
-              aria-expanded="true"
+              aria-expanded="false"
               aria-controls="waitlistPanel"
               class="w-full p-6 sm:p-7 flex items-center justify-between gap-4 text-right hover:bg-neutral-50 transition cursor-pointer"
             >
@@ -303,7 +303,7 @@
               </span>
             </button>
 
-            <div id="waitlistPanel" class="border-t border-ink/15 px-6 sm:px-7 py-6 bg-neutral-50/70">
+            <div id="waitlistPanel" hidden class="border-t border-ink/15 px-6 sm:px-7 py-6 bg-neutral-50/70">
               <form id="waitlistForm" class="space-y-4" novalidate>
                 <div class="bg-surface border border-ink/15 rounded-xl p-4">
                   <label for="wlName" class="block text-sm font-bold text-ink mb-2">
@@ -363,7 +363,15 @@
                   </div>
                 </div>
 
-                <div class="ff-optional"><label>المدينة (اختياري)<input name="city" autocomplete="address-level2" maxlength="80"></label><label>ملاحظة (اختياري)<textarea name="note" rows="2" maxlength="500"></textarea></label></div>
+                <div class="ff-optional">
+                  <label for="wlCity">مدينة الإقامة <span class="text-red-700" aria-hidden="true">*</span>
+                    <select id="wlCity" name="city" required>
+                      <option value="" disabled hidden selected>اختر محل الإقامة</option>
+                      {{residenceOptions}}
+                    </select>
+                  </label>
+                  <label>ملاحظة (اختياري)<textarea name="note" rows="2" maxlength="500"></textarea></label>
+                </div>
                 <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <button
                     id="wlSubmit" type="submit"
@@ -611,6 +619,13 @@
       const waitlistSubmit = document.getElementById('wlSubmit');
 
       if (waitlistForm) {
+        const residence = document.getElementById('wlCity');
+        residence.addEventListener('change', () => {
+          if (residence.hasAttribute('aria-invalid')) {
+            residence.removeAttribute('aria-invalid');
+            waitlistMsg.textContent = '';
+          }
+        });
         waitlistForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const fd = new FormData(waitlistForm);
@@ -628,8 +643,16 @@
             return;
           }
 
+          const city = fd.get('city');
+          if (!city) {
+            waitlistMsg.textContent = 'اختر مدينة الإقامة لاستكمال الطلب.';
+            waitlistMsg.className = 'text-sm font-semibold text-red-700 pt-1';
+            residence.setAttribute('aria-invalid','true');
+            residence.focus();
+            return;
+          }
           waitlistSubmit.disabled = true;
-          const payload = { name, email, whatsapp, country, city:fd.get('city').trim(), note:fd.get('note').trim(), source: 'homepage-waitlist' };
+          const payload = { name, email, whatsapp, country, city, note:fd.get('note').trim(), source: 'homepage-waitlist' };
 
           if (!WAITLIST_ENDPOINT) {
             waitlistMsg.textContent = 'تم التحقق من البيانات؛ أضف WAITLIST_ENDPOINT لحفظها تلقائيًا.';

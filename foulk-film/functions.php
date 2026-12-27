@@ -78,6 +78,14 @@ function ff_teacher_photo($v){
  }
  return $url;
 }
+function ff_residences(){
+ return [
+  'غير مقيم في مصر','القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم',
+  'الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان',
+  'أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح',
+  'الأقصر','قنا','شمال سيناء','سوهاج'
+ ];
+}
 function ff_render(){
  $v=ff_site();$courses=ff_courses();$route=get_query_var('ff_document');$guide=$route==='guide'||isset($_GET['foulk_guide']);$key=$route?'masterclass':sanitize_key($_GET['foulk_guide']??$_GET['foulk_course']??'');
  if($route&&get_query_var('ff_key'))$key=get_query_var('ff_key');
@@ -90,10 +98,10 @@ function ff_render(){
  $logo=$v['logo']?:get_theme_file_uri('foulk.svg');
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
- wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.1.1');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.1.1');
+ wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.2.0');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.2.0');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
- wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.1.1',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.2.0',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
@@ -137,6 +145,11 @@ function ff_render(){
    foreach(ff_lines($v['worldCountries']) as $country)$tags.=str_replace('{{countryName}}',esc_html($country),$m[1]);
    return $tags;
   },$s);
+  if($tpl==='B'){
+   $options='';
+   foreach(ff_residences() as $name)$options.='<option value="'.esc_attr($name).'">'.esc_html($name).'</option>';
+   $s=str_replace('{{residenceOptions}}',$options,$s);
+  }
   $s=str_replace('{{review_script}}',ff_read('reviews.tpl'),$s);
   $reviews=ff_reviews();foreach($reviews as $i=>&$r){$r['num']=$i+1;$r['total']=count($reviews);}unset($r);
   $s=strtr($s,['{{reviews}}'=>ff_json($reviews),'{{endpoint}}'=>ff_json(rest_url('foulk/v1/waitlist')),'{{subtitle}}'=>ff_json($open?$v['available']:$v['none']),'{{countries}}'=>ff_json(ff_lines($v['countries']))]);
@@ -161,11 +174,11 @@ add_action('rest_api_init',function(){
  $d=$req->get_json_params();if(!is_array($d))return new WP_Error('invalid','Invalid data',['status'=>400]);
  foreach(['name','email','country','whatsapp'] as $k){if(!is_string($d[$k]??null)||!trim($d[$k])||strlen($d[$k])>240)return new WP_Error('invalid','Invalid field',['status'=>400]);$fields[$k]=sanitize_text_field($d[$k]);}
  if(!is_email($fields['email'])||!preg_match('/^[+0-9٠-٩۰-۹() \-]{7,32}$/u',$fields['whatsapp']))return new WP_Error('invalid','Invalid contact',['status'=>400]);
- foreach(['city'=>80,'note'=>500] as $k=>$length){
-  $x=$d[$k]??'';
-  if(!is_string($x)||strlen($x)>$length*4)return new WP_Error('invalid','Invalid field',['status'=>400]);
-  $fields[$k]=$k==='note'?sanitize_textarea_field($x):sanitize_text_field($x);
- }
+ if(!in_array($d['city']??null,ff_residences(),true))return new WP_Error('invalid_city','اختر مدينة الإقامة.',['status'=>400]);
+ $fields['city']=$d['city'];
+ $note=$d['note']??'';
+ if(!is_string($note)||strlen($note)>2000)return new WP_Error('invalid','Invalid field',['status'=>400]);
+ $fields['note']=sanitize_textarea_field($note);
  $key='ff_limit_'.wp_hash($_SERVER['REMOTE_ADDR']??'');$count=(int)get_transient($key);if($count>=12)return new WP_Error('limit','Retry later',['status'=>429]);
  set_transient($key,$count+1,60);
  $fields['cohort']=array_replace(ff_site(),ff_courses()['masterclass'])['cohort'];

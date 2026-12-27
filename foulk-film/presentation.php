@@ -20,16 +20,17 @@ function ff_presentation($html,$v,$key,$guide){
   echo '<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فُلك فيلم</title><body style="background:#fafaf8;display:grid;place-content:center;text-align:center;height:92vh;font:18px/2 sans-serif"><div><img width="76" alt="فلك فيلم" src="'.esc_url(get_theme_file_uri('foulk.svg')).'"><h1>نعود قريبًا</h1><p>'.esc_html($settings['message']?:'نعمل على تحديث الموقع.').'</p></div></body></html>';exit;
  }
  $seo=$settings['pages'][$guide?'guide_'.$key:$key]??[];
- $meta='';
- if(!empty($seo['title'])){
-  $title=esc_html($seo['title']);
-  $html=preg_replace_callback('~<title>.*?</title>~s',fn()=>'<title>'.$title.'</title>',$html,1);
- }
- foreach(['title','description','image'] as $k)if(!empty($seo[$k])){
-  $value=esc_attr($seo[$k]);
-  if($k==='description')$meta.='<meta name="description" content="'.$value.'">';
-  $meta.='<meta property="og:'.$k.'" content="'.$value.'">';
- }
+ $brand=trim(ff_site()['brandName']??'')?:'فُلك فيلم';
+ $html=preg_replace_callback('~<title>.*?</title>~s',fn()=>'<title>'.esc_html($brand).'</title>',$html,1);
+ $url=$key==='home'?home_url('/'):ff_program_url($key,$guide);
+ $image=!empty($seo['image'])?$seo['image']:get_theme_file_uri('foulk-share.png');
+ $meta='<link rel="icon" type="image/svg+xml" href="'.esc_url(get_theme_file_uri('foulk.svg')).'">';
+ $og=['site_name'=>$brand,'type'=>'website','url'=>$url,'title'=>($seo['title']??'')?:$brand,
+      'description'=>$seo['description']??'','image'=>$image,'image:alt'=>$brand];
+ if(empty($seo['image']))$og+=['image:width'=>1200,'image:height'=>630,'image:type'=>'image/png'];
+ foreach($og as $name=>$value)if($value!=='')$meta.='<meta property="og:'.$name.'" content="'.esc_attr($value).'">';
+ if($og['description']!=='')$meta.='<meta name="description" content="'.esc_attr($og['description']).'">';
+ $meta.='<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'.esc_attr($og['title']).'"><meta name="twitter:image" content="'.esc_url($image).'">';
  $preview=isset($_GET['ff_preview'])&&ff_staff();
  $theme=get_option('ff_design',[]);
  $options=$key==='home'?[]:(ff_courses()[$key]['options']??[]);
