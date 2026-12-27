@@ -149,7 +149,7 @@
 <body>
 
   <header class="ff-mast absolute top-0 inset-x-0 z-40 px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-start pointer-events-none">
-    <a href="#top" class="pointer-events-auto inline-flex items-center group" aria-label="فُلك فيلم — الرئيسية">
+    <a href="{{home}}" class="pointer-events-auto inline-flex items-center group" aria-label="فُلك فيلم — الرئيسية">
       <span class="ff-wordmark">{{brand_image}}
       </span>
     </a>
