@@ -23,11 +23,15 @@ function ff_presentation($html,$v,$key,$guide){
  $brand=trim(ff_site()['brandName']??'')?:'فُلك فيلم';
  $html=preg_replace_callback('~<title>.*?</title>~s',fn()=>'<title>'.esc_html($brand).'</title>',$html,1);
  $url=$key==='home'?home_url('/'):ff_program_url($key,$guide);
- $image=!empty($seo['image'])?$seo['image']:get_theme_file_uri('foulk-share.png');
- $meta='<link rel="icon" type="image/svg+xml" href="'.esc_url(get_theme_file_uri('foulk.svg')).'">';
+ $custom=($seo['image']??'')?:($settings['share_image']??'');
+ $image=$custom?:get_theme_file_uri('foulk-share.png');
+ $icon=($settings['favicon']??'')?:get_theme_file_uri('foulk.svg');
+ remove_action('wp_head','wp_site_icon',99);
+ $meta='<link rel="icon" href="'.esc_url($icon).'">';
+ if(!empty($settings['favicon']))$meta.='<link rel="apple-touch-icon" href="'.esc_url($icon).'">';
  $og=['site_name'=>$brand,'type'=>'website','url'=>$url,'title'=>($seo['title']??'')?:$brand,
       'description'=>$seo['description']??'','image'=>$image,'image:alt'=>$brand];
- if(empty($seo['image']))$og+=['image:width'=>1200,'image:height'=>630,'image:type'=>'image/png'];
+ if(!$custom)$og+=['image:width'=>1200,'image:height'=>630,'image:type'=>'image/png'];
  foreach($og as $name=>$value)if($value!=='')$meta.='<meta property="og:'.$name.'" content="'.esc_attr($value).'">';
  if($og['description']!=='')$meta.='<meta name="description" content="'.esc_attr($og['description']).'">';
  $meta.='<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'.esc_attr($og['title']).'"><meta name="twitter:image" content="'.esc_url($image).'">';

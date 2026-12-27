@@ -78,6 +78,9 @@ function ff_extra_save(&$g,&$c,$post,$cs){
   update_option('foulk_courses',$cs);break;
  case 'settings':
   $s=get_option('ff_settings',[]);$s['maintenance']=isset($post['maintenance']);$s['message']=sanitize_textarea_field($post['message']??'');
+  foreach(['favicon','share_image'] as $field){
+   if(isset($post[$field]))$s[$field]=ff_url_value($post[$field]);
+  }
   foreach(['home',$c,'guide_'.$c] as $page){
    $item=$post['seo'][$page]??[];
    $s['pages'][$page]=['title'=>sanitize_text_field($item['title']??''),'description'=>sanitize_text_field($item['description']??''),'image'=>ff_url_value($item['image']??'')];
@@ -114,6 +117,16 @@ function ff_people($c){
   echo '</form></details>';
  }
 }
+function ff_image_setting($name,$label,$hint,$value,$fallback,$kind){
+ $id='ff-img-'.sanitize_key($name);
+ $src=$value?:$fallback;
+ echo '<div class="ff-image-setting ff-image-'.esc_attr($kind).'">';
+ echo '<img alt="" src="'.esc_url($src).'" data-default-src="'.esc_url($fallback).'">';
+ echo '<div><label for="'.$id.'">'.esc_html($label).'</label><p>'.esc_html($hint).'</p>';
+ echo '<input type="url" dir="ltr" id="'.$id.'" name="'.esc_attr($name).'" value="'.esc_attr($value).'" placeholder="https://" data-image-url>';
+ echo '<div class="ff-actions"><button type="button" class="button" data-clear-image>'.($kind==='page'?'استخدام الصورة العامة':'استعادة الافتراضي').'</button></div>';
+ echo '<p role="status" hidden>تعذّر تحميل المعاينة. تأكد من رابط الصورة.</p></div></div>';
+}
 function ff_settings_ui($g,$c,$v){
  if($g==='roles'){
   echo '<section class="pane"><h2>أدوار فريق فُلك</h2><p>المدير يتحكم في كل الأقسام والنشر وتصفير العدادات.</p><p>محرر فُلك يحرر محتوى الموقع والمحاضرات والتقييمات فقط.</p><p>مسؤول التسجيل يتابع الطلبات والتقارير والمقاعد وفتح التسجيل وإغلاقه.</p><p>عيّن الدور من حساب المستخدم في ووردبريس. تغيير الدور الحالي يستبدل صلاحياته السابقة.</p><a class="button" href="'.esc_url(admin_url('users.php')).'">إدارة المستخدمين</a></section>';return;
@@ -141,10 +154,15 @@ function ff_settings_ui($g,$c,$v){
   }
  }else{
   $settings=get_option('ff_settings',[]);
+  echo '<h2>أيقونة الموقع وصورة المشاركة</h2>';
+  ff_image_setting('favicon','أيقونة التبويب (Favicon)','صورة مربعة، يُفضّل PNG بمقاس 512 × 512 بكسل.',$settings['favicon']??'',get_theme_file_uri('foulk.svg'),'icon');
+  $default=get_theme_file_uri('foulk-share.png');
+  ff_image_setting('share_image','صورة مشاركة الروابط','تظهر عند مشاركة أي صفحة. يُفضّل JPG أو PNG بمقاس 1200 × 630 بكسل.',$settings['share_image']??'',$default,'social');
   echo '<h2>الصيانة</h2><label><input type="checkbox" name="maintenance" '.checked(!empty($settings['maintenance']),true,false).'> عرض صفحة صيانة للزوار</label><label>رسالة الزوار<textarea name="message">'.esc_textarea($settings['message']??'').'</textarea></label><h2>محركات البحث ومشاركة الروابط</h2>';
   foreach(['home'=>'الرئيسية',$c=>'البرنامج','guide_'.$c=>'دليل الدورة'] as $key=>$title){
    echo '<details><summary>'.$title.'</summary>';
-   foreach(['title'=>'عنوان المشاركة','description'=>'الوصف','image'=>'رابط صورة المشاركة (الافتراضي شعار فُلك)'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="'.($k==='image'?'url':'text').'" value="'.esc_attr($settings['pages'][$key][$k]??'').'"></label>';
+   foreach(['title'=>'عنوان المشاركة','description'=>'الوصف'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="text" value="'.esc_attr($settings['pages'][$key][$k]??'').'"></label>';
+   ff_image_setting('seo['.$key.'][image]','صورة مخصصة لهذه الصفحة','اتركها فارغة لاستخدام صورة المشاركة العامة.',$settings['pages'][$key]['image']??'',($settings['share_image']??'')?:$default,'page');
    echo '</details>';
   }
  }

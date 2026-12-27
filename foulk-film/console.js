@@ -6,10 +6,12 @@
  menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'))
  const active=q('.ff-tabs .on')
  if(active)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-active.parentElement.clientWidth+active.clientWidth
- if(window.wp?.media)for(const input of all('.ff-palette input[type=url]:not([data-key=fontFile]),input[name^="seo"][type=url]')){
+ if(window.wp?.media)for(const input of all('.ff-palette input[type=url]:not([data-key=fontFile]),input[data-image-url]')){
   const pick=document.createElement('button')
   pick.type='button';pick.className='button';pick.textContent='اختيار صورة'
-  input.after(pick)
+  const actions=input.parentNode.querySelector('.ff-actions')
+  if(input.hasAttribute('data-image-url')&&actions)actions.prepend(pick)
+  else input.after(pick)
   pick.onclick=e=>{
    e.preventDefault()
    const media=wp.media({title:'اختيار صورة',library:{type:'image'},multiple:false})
@@ -19,6 +21,26 @@
    })
    media.open()
   }
+ }
+ const shared=q('input[name=share_image]')
+ for(const input of all('[data-image-url]')){
+  const box=input.closest('.ff-image-setting'),img=box.querySelector('img')
+  const clear=box.querySelector('[data-clear-image]'),error=box.querySelector('[role=status]')
+  img.onload=()=>{error.hidden=true}
+  img.onerror=()=>{error.hidden=false}
+  function updateImage(){
+   const value=input.value.trim()
+   const fallback=box.classList.contains('ff-image-page')?(shared.value.trim()||q('.ff-image-social img').dataset.defaultSrc):img.dataset.defaultSrc
+   const src=value||fallback
+   clear.disabled=!value
+   if(!/^https?:\/\//i.test(src)){error.hidden=false;return}
+   if(img.getAttribute('src')!==src)img.src=src
+   else if(img.complete)error.hidden=!!img.naturalWidth
+  }
+  clear.onclick=()=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))}
+  input.addEventListener('input',updateImage)
+  if(box.classList.contains('ff-image-page'))shared.addEventListener('input',updateImage)
+  updateImage()
  }
  let dirty=false
  for(const form of all('form[data-dirty]')){

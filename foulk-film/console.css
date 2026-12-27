@@ -138,3 +138,15 @@
  .ff .ff-actions{gap:4px}
  .wrap.ff{margin:12px auto;padding:0 10px}
 }
+
+.ff .ff-image-setting{display:grid;grid-template-columns:152px minmax(0,1fr);align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid #172c231a}
+.ff .ff-image-setting img{display:block;width:100%;aspect-ratio:1200/630;object-fit:contain;background:#f3f5f3;border-radius:10px;justify-self:center}
+.ff .ff-image-icon img{width:72px;aspect-ratio:1}
+.ff .ff-image-setting label{font-weight:700;margin:0}
+.ff .ff-image-setting p{margin:4px 0 10px;color:#52625a}
+.ff .ff-image-setting input[type=url]{width:100%;margin:0 0 10px}
+.ff .ff-image-setting [role=status]{color:#9c3320}
+@media(max-width:680px){
+ .ff .ff-image-setting{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ff .ff-image-setting img{max-width:200px;justify-self:start}
+}
