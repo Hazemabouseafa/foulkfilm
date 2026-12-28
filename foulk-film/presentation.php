@@ -47,7 +47,7 @@ function ff_presentation($html,$v,$key,$guide){
  $seo=array_replace(ff_meta_defaults($page,$v),array_filter(ff_saved_meta($settings,$page),fn($value)=>$value!==''));
  $brand=trim(ff_site()['brandName']??'')?:'فُلك فيلم';
  $html=preg_replace_callback('~<title>.*?</title>~s',fn()=>'<title>'.esc_html($brand).'</title>',$html,1);
- $url=$key==='home'?home_url('/'):ff_program_url($key,$guide);
+ $url=$key==='home'?ff_home_url():ff_program_url($key,$guide);
  $custom=($seo['image']??'')?:ff_share_default($settings);
  $image=$custom?:get_theme_file_uri('foulk-share.png');
  $icon=($settings['favicon']??'')?:get_theme_file_uri('foulk.svg');

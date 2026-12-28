@@ -49,7 +49,7 @@ function ff_admin(){
   $active=in_array($g,$items,true);if($active)$tabs=$items;
   echo '<a href="'.esc_url(ff_link($items[0],$c)).'" '.($active?'aria-current="page"':'').'>'.ff_icon($icon).$text.'</a>';
  }?>
- </nav><a class="visit" href="<?=esc_url(home_url('/'))?>" target="_blank"><?=ff_icon('external')?>عرض الموقع</a>
+ </nav><a class="visit" href="<?=esc_url(ff_home_url())?>" target="_blank"><?=ff_icon('external')?>عرض الموقع</a>
  </aside>
  <main class="ff-body">
  <header class="ff-head"><h1><?=esc_html($name)?></h1>

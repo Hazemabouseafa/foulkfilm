@@ -62,18 +62,31 @@ function ff_extra_save(&$g,&$c,$post,$cs){
   }
   ff_log($g,$c);break;
  case 'options':
-  $paths=ff_paths();$pair=[];
-  foreach(['slug','guide'] as $k){
-   $slug=trim($post[$k]??'');
-   if($slug){
-    if(!preg_match('/^[a-z0-9][a-z0-9-]{0,68}$/D',$slug)||preg_match('/^(wp-|index$|feed$|robots$)/',$slug)||get_page_by_path($slug))wp_die('استخدم مسارًا متاحًا بأحرف إنجليزية صغيرة وأرقام وشرطات.');
-    if(($slug==='docclass'&&($c!=='masterclass'||$k!=='slug'))||(preg_match('/^docclass-\d+$/',$slug)&&($c!=='masterclass'||$k!=='guide')))wp_die('هذا المسار محجوز.');
-    foreach(ff_courses() as $id=>$row)if($id!==$c)foreach([false,true] as $isGuide)if(trim(wp_parse_url(ff_program_url($id,$isGuide),PHP_URL_PATH),'/')===$slug)wp_die('المسار مستخدم بالفعل.');
-    if(in_array($slug,$pair,true))wp_die('اختر رابطين مختلفين.');
-   }
-   $pair[$k]=$slug;
+  $paths=ff_paths();
+  $before=ff_route_map($paths,$cs);
+  foreach(['homepage','slug','guide'] as $field){
+   if(!isset($post[$field]))continue;
+   $slug=strtolower(trim($post[$field]," /\t\r\n"));
+   if($slug!==''&&(!preg_match('/^[a-z0-9][a-z0-9-]{0,68}$/D',$slug)||$slug==='0'))wp_die('اكتب الجزء الأخير من الرابط فقط، باستخدام حروف إنجليزية وأرقام وشرطات.');
+   if($field==='homepage')$paths['_home']=$slug;
+   else $paths[$c][$field]=$slug;
   }
-  $paths[$c]=$pair;update_option('ff_paths',$paths);
+  $after=ff_route_map($paths,$cs);
+  if(count(array_unique($after))!==count($after))wp_die('كل صفحة لازم يكون لها رابط مختلف. راجع روابط الصفحات والرابط التلقائي للدليل.');
+  foreach($after as $owner=>$slug){
+   if(($before[$owner]??'')===$slug)continue;
+   if(preg_match('/^(wp-|index$|feed$|robots$|sitemap$|author$|category$|tag$|search$|comments$|embed$)/',$slug)||get_page_by_path($slug,OBJECT,['page','post','attachment']))wp_die('الرابط مستخدم في ووردبريس أو محجوز. اختر اسمًا آخر.');
+   if(($slug==='docclass'&&$owner!=='masterclass:slug')||(preg_match('/^docclass-\d+$/D',$slug)&&$owner!=='masterclass:guide'))wp_die('هذا المسار محجوز.');
+   if(in_array($slug,$before,true)||isset($paths['_aliases'][$slug])&&$paths['_aliases'][$slug]['owner']!==$owner)wp_die('الرابط مستخدم لصفحة أخرى. اختر رابطًا مختلفًا.');
+   unset($paths['_aliases'][$slug]);
+  }
+  foreach($before as $owner=>$slug){
+   if(($after[$owner]??'')===$slug)continue;
+   $alias=['owner'=>$owner];
+   if(str_ends_with($owner,':guide'))$alias['cohort']=$v['cohort'];
+   $paths['_aliases'][$slug]=$alias;
+  }
+  update_option('ff_paths',$paths);
   $cs[$c]['options']=array_values(array_intersect(['clock','dock','faq'],(array)($post['off']??[])));
   update_option('foulk_courses',$cs);break;
  case 'settings':
@@ -146,13 +159,19 @@ function ff_settings_ui($g,$c,$v){
  }
  ff_form($g,$c);
  if($g==='options'){
+  echo '<h2>روابط الصفحات</h2><p>اكتب الجزء بعد اسم الموقع فقط بحروف إنجليزية وأرقام وشرطات. اترك الحقل فارغًا لاستخدام الرابط التلقائي. تغيير رابط الرئيسية يخص الموقع كله.</p>';
+  $paths=ff_paths();
+  $defaults=ff_course_paths($c,['slug'=>$paths[$c]['slug']??''],$v);
+  foreach(['homepage'=>'الرئيسية','slug'=>'صفحة البرنامج والتسجيل','guide'=>'دليل المشاركين'] as $id=>$label){
+   $home=$id==='homepage';
+   $url=$home?ff_home_url():ff_program_url($c,$id==='guide');
+   $value=$home?($paths['_home']??''):ff_path($c,$id==='guide');
+   $hint=$home?'/':($id==='slug'?($c==='masterclass'?'docclass':''):$defaults['guide']);
+   echo '<label>'.$label.'<input dir="ltr" name="'.$id.'" maxlength="69" pattern="[A-Za-z0-9][A-Za-z0-9\-]{0,68}" placeholder="'.esc_attr($hint?:'تلقائي').'" value="'.esc_attr($value).'"></label><a dir="ltr" target="_blank" rel="noopener" href="'.esc_url($url).'">'.esc_html($url).'</a>';
+  }
+  if($c==='masterclass')echo '<p>لو تركت رابط الدليل فارغًا، يتكوّن من رابط الماستر كلاس ورقم الدورة. الرابط المكتوب يدويًا يظل ثابتًا.</p>';
   echo '<h2>إخفاء عناصر من صفحة البرنامج</h2>';
   foreach(['clock'=>'العد التنازلي','dock'=>'شريط التسجيل السفلي','faq'=>'الأسئلة الشائعة'] as $id=>$label)echo '<label><input type="checkbox" name="off[]" value="'.$id.'" '.checked(in_array($id,$v['options']??[]),true,false).'> إخفاء '.$label.'</label>';
-  echo '<h2>روابط البرنامج</h2><p>اترك الحقل فارغًا للرابط التلقائي. اكتب الجزء الأخير من الرابط فقط.</p>';
-  foreach(['slug'=>'التسجيل','guide'=>'الدليل'] as $id=>$label){
-   $url=ff_program_url($c,$id==='guide');
-   echo '<label>'.$label.'<input dir="ltr" name="'.$id.'" value="'.esc_attr(ff_path($c,$id==='guide')).'"></label><a target="_blank" href="'.esc_url($url).'">'.esc_html($url).'</a>';
-  }
  }else{
   $settings=get_option('ff_settings',[]);
   echo '<h2>أيقونة الموقع وصورة المشاركة</h2>';

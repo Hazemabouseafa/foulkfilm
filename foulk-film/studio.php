@@ -80,7 +80,7 @@ function ff_design_clean($post){
 }
 function ff_preview($c){
  echo '<div class="ff-preview"><div class="ff-filter"><select data-page aria-label="الصفحة">';
- foreach([home_url('/')=>'الرئيسية',ff_program_url($c)=>'البرنامج',ff_program_url($c,true)=>'الدليل'] as $url=>$label)echo '<option value="'.esc_url(add_query_arg('ff_preview','1',$url)).'" '.selected(($_GET['section']??'')==='guide'&&$url===ff_program_url($c,true),true,false).'>'.$label.'</option>';
+ foreach([ff_home_url()=>'الرئيسية',ff_program_url($c)=>'البرنامج',ff_program_url($c,true)=>'الدليل'] as $url=>$label)echo '<option value="'.esc_url(add_query_arg('ff_preview','1',$url)).'" '.selected(($_GET['section']??'')==='guide'&&$url===ff_program_url($c,true),true,false).'>'.$label.'</option>';
  echo '</select><button type="button" data-width="390" aria-label="معاينة الموبايل">'.ff_icon('smartphone').'</button><button type="button" data-width="1280" aria-label="معاينة الكمبيوتر">'.ff_icon('desktop').'</button></div><div class="ff-canvas"><iframe title="معاينة مباشرة" sandbox="allow-scripts allow-same-origin"></iframe></div></div>';
 }
 function ff_studio($c){

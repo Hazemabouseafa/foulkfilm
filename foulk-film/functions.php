@@ -73,7 +73,7 @@ function ff_config($v,$guide=false){
  $show=$slot($date,$v[$guide?'guideProjectFrom':'projectFrom'],$v[$guide?'guideProjectTo':'projectTo']);
  if(!$guide)$show['title']=$v['projectTitle'];
  $ss=[];foreach(ff_lines($v['sessions']) as $i=>$d)$ss[]=$slot($d,$v['from'],$v['to'])+['num'=>$i+1];
- return ['cohort'=>$v['cohort'],'open'=>ff_open($v),'auto'=>$v['mode']==='auto','deadline'=>ff_at($v['deadline'])->format('c'),'home'=>home_url('/'),'whatsapp'=>$v['wa'],'prices'=>['eg'=>['value'=>$v['eg'],'note'=>$v['egNote'],'url'=>$v['egUrl']],'intl'=>['value'=>$v['usd'],'note'=>$v['intlNote'],'url'=>$v['intlUrl']]],'sessions'=>$ss,'show'=>$show,'demo'=>$date];
+ return ['cohort'=>$v['cohort'],'open'=>ff_open($v),'auto'=>$v['mode']==='auto','deadline'=>ff_at($v['deadline'])->format('c'),'home'=>ff_home_url(),'whatsapp'=>$v['wa'],'prices'=>['eg'=>['value'=>$v['eg'],'note'=>$v['egNote'],'url'=>$v['egUrl']],'intl'=>['value'=>$v['usd'],'note'=>$v['intlNote'],'url'=>$v['intlUrl']]],'sessions'=>$ss,'show'=>$show,'demo'=>$date];
 }
 function ff_first_paint(){
  ?>
@@ -108,13 +108,13 @@ function ff_teacher_photo($v){
  return $url;
 }
 function ff_render(){
- $v=ff_site();$courses=ff_courses();$route=get_query_var('ff_document');$guide=$route==='guide'||isset($_GET['foulk_guide']);$key=$route?'masterclass':sanitize_key($_GET['foulk_guide']??$_GET['foulk_course']??'');
+ $v=ff_site();$courses=ff_courses();$route=get_query_var('ff_document');$guide=$route?$route==='guide':isset($_GET['foulk_guide']);$key=$route?'':sanitize_key($_GET['foulk_guide']??$_GET['foulk_course']??'');
  if($route&&get_query_var('ff_key'))$key=get_query_var('ff_key');
  $detail=isset($courses[$key]);$open=[];
  foreach($courses as $id=>$c){$course=array_replace($v,$c);if(ff_open($course))$open[$id]=ff_display($course);}
  $v=ff_display($detail?array_replace($v,$courses[$key]):$v);
  $tpl=$detail?($guide?'G':'M'):($open&&$v['layout']==='A'?'A':'B');
- $s=str_replace('{{site_footer}}',ff_read('footer.tpl'),ff_read($tpl.'.tpl'));$v['home']=home_url('/');$v['open']=$open?'true':'false';
+ $s=str_replace('{{site_footer}}',ff_read('footer.tpl'),ff_read($tpl.'.tpl'));$v['home']=ff_home_url();$v['open']=$open?'true':'false';
  ff_analytics_client($detail?($guide?'guide':$key):'home',$detail&&ff_open($v));
  if($detail)$s=str_replace('{{classHeader}}',ff_read('class-header.tpl'),$s);
  $logo=$v['logo']?:get_theme_file_uri('foulk.svg');
