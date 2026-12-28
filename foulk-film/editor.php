@@ -106,6 +106,7 @@ function ff_editor($g,$v){
    if($k==='cohort')$val=preg_replace('/^الدورة\s*/u','',$val);
    $att=' id="field-'.$k.'" name="v['.$k.']" ';
    if(in_array($type,['url','image','time','date','datetime-local','email','number'],true)||in_array($k,['B35','B37','B39','trainingHours','tax','usd'],true))$att.=' dir="ltr"';
+   if($k==='ph69')$att.=' dir="auto"';
    if($k==='scheduleHeading')$att.=' placeholder="'.esc_attr(ff_display(array_replace($v,['scheduleHeading'=>'']))['Gnew25']).'"';
    if($type==='number')$att.=' min="0" max="5000"';
    if(in_array($type,['number','time','date','datetime-local'],true)||in_array($k,['cohort','courseName','wa','email'],true))$att.=' required';
@@ -118,6 +119,7 @@ function ff_editor($g,$v){
     echo '<input type="'.($type==='image'?'url':esc_attr($type)).'" '.$att.' value="'.esc_attr($val).'" '.(in_array($type,['image','url'])?'placeholder="https://…"':'').'>';
     if($type==='image')echo '<button type="button" class="button mediaPick" data-default="'.esc_url($k==='logo'?get_theme_file_uri('foulk-logo.png'):'').'" data-target="field-'.$k.'">اختيار صورة من المكتبة</button>';
    }
+   if($k==='ph69')echo '<small>يظهر قبل الكتابة ويختفي بمجرد إدخال البريد. اتركه فارغًا لإخفائه.</small>';
    if($k==='scheduleHeading')echo '<small>اتركه فارغًا لتحديث عدد المحاضرات تلقائيًا، أو اكتب عنوانًا ثابتًا من اختيارك.</small>';
    if($k==='classLocalTime')echo '<small>اكتب اسمًا قصيرًا للقائمة على الموبايل. اتركه فارغًا لاستعادة «توقيتك».</small>';
    if($k==='projectLabel')echo '<small>تظهر الجملة كما تكتبها. لو حابب تعرض اليوم والتاريخ، اكتبهم هنا. تاريخ التقويم مستقل عن النص.</small>';
