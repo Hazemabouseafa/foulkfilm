@@ -43,7 +43,7 @@
    live.value=live.hidden?key:custom
   })
  }
- for(const key of ['total','taken','cohort','B35','B37','B39','trainingHours','eg','usd']){
+ for(const key of ['cohort','B35','B37','B39','trainingHours','eg','usd']){
   const input=field(key);if(!input)continue
   const money=['eg','usd'].includes(key),stats=['B35','B37','B39','trainingHours'].includes(key)
   const raw=input.value.trim()
@@ -55,7 +55,7 @@
   if(number!==input){
    input.type='hidden';number.value=raw.replace('ج.م','').replace(/[^\d.]/g,'');number.setAttribute('aria-label',title)
   }
-  number.type='number';number.min=['total','cohort'].includes(key)?1:0
+  number.type='number';number.min=key==='cohort'?1:0
   number.step=money?'0.01':'1';number.required=true;number.dir='ltr'
   const step=key==='eg'?100:key==='usd'?5:1
   const adjust=d=>{
@@ -91,16 +91,7 @@
    mark.setAttribute('aria-pressed',String(prefix));wrap.after(mark)
   }
   number.addEventListener('input',sync)
-  if(key==='taken')field('total').addEventListener('input',()=>queueMicrotask(sync))
   sync()
- }
- const taken=field('taken')
- if(taken){
-  const meter=el('progress','fc-meter')
-  meter.setAttribute('aria-label','المقاعد المحجوزة')
-  document.getElementById('ff-left').before(meter)
-  const refresh=()=>{meter.max=Math.max(1,+field('total').value);meter.value=+taken.value}
-  form.addEventListener('input',refresh);refresh()
  }
  for(const k of ['egUrl','intlUrl']){
   const input=field(k);if(!input)continue

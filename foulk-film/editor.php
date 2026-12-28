@@ -90,7 +90,7 @@ function ff_editor($g,$v){
  $notes=['listing'=>'يظهر الاسم في البطاقة وصفحة البرنامج ودليل المشاركين. تُحسب المدة والتواريخ من جدول الدورة.',
  'dates'=>'المواعيد مشتركة بين بطاقة البرنامج والتقويم والدليل. لتعديل العناوين والموضوعات افتح دليل المشاركين.',
  'price'=>'العملة تُضاف تلقائيًا. اختر واتساب أو أدخل رابط الحجز لكل منطقة.',
- 'enroll'=>'عند اكتمال المقاعد يُغلق التسجيل تلقائيًا. في الوضع اليدوي يغيّر المدير الحالة بنفسه.',
+ 'enroll'=>'افتح التسجيل أو أغلقه يدويًا، أو اختر «تلقائي» لتحديد مواعيد الفتح والإغلاق بتوقيت مصر.',
  'guide'=>'عدّل هنا عنوان الجدول ومحتوى كل محاضرة وتعليمات الحضور. لتغيير التواريخ أو إضافة محاضرة افتح مواعيد المحاضرات.',
  'figures'=>'استخدم علامة + لعرض العدد كحد أدنى، مثل ‎+100.'];
  if(isset($notes[$g]))echo '<p class="ff-hint">'.esc_html($notes[$g]).'</p>';
@@ -107,7 +107,7 @@ function ff_editor($g,$v){
    $att=' id="field-'.$k.'" name="v['.$k.']" ';
    if(in_array($type,['url','image','time','date','datetime-local','email','number'],true)||in_array($k,['B35','B37','B39','trainingHours','tax','usd'],true))$att.=' dir="ltr"';
    if($k==='scheduleHeading')$att.=' placeholder="'.esc_attr(ff_display(array_replace($v,['scheduleHeading'=>'']))['Gnew25']).'"';
-   if($type==='number')$att.=' min="'.($k==='total'?1:0).'" max="5000"';
+   if($type==='number')$att.=' min="0" max="5000"';
    if(in_array($type,['number','time','date','datetime-local'],true)||in_array($k,['cohort','courseName','wa','email'],true))$att.=' required';
    echo '<div class="'.(in_array($type,['area','image'],true)||in_array($k,['courseName','htitle','A2','website'],true)?'ff-wide':'').'"><label for="field-'.$k.'">'.esc_html($label).'</label>';
    if($type==='area')echo '<textarea rows="'.($k==='countries'?7:3).'" '.$att.'>'.esc_textarea($val).'</textarea>';
@@ -124,7 +124,6 @@ function ff_editor($g,$v){
    if($k==='worldCountries')echo '<small>إضافة دولة أو حذفها يحدّث عدّاد الدول تلقائيًا. قائمة نموذج الانتظار مستقلة.</small>';
    if($k==='countries')echo '<small>اكتب اسم كل دولة في سطر منفصل.</small>';
    if($k==='trainingHours'&&!isset($v['hoursUnified'])&&$v['trainingHours']!==$v['B41'])echo '<small>تعرض نسخة الانتظار حاليًا '.esc_html($v['B41']).'. حفظ الإحصائيات يوحّد الرقم في النسختين.</small>';
-   if($k==='taken')echo '<small id="ff-left" aria-live="polite"></small>';
    if($k==='deadline')echo '<small>يظهر على البطاقة وفي العد التنازلي. الإغلاق في هذا الموعد يتطلب الوضع التلقائي.</small>';
    echo '</div>';
   }

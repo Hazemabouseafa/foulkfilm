@@ -83,13 +83,12 @@ function ff_admin(){
  echo '</main></div>';
 }
 function ff_program_strip($c,$v){
- $open=ff_open($v);$full=$v['taken']>=$v['total'];
- echo '<section class="ff-strip"><div><div class="ff-kicker">'.esc_html($v['cohort']).' <span>'.($open?'التسجيل مفتوح':($full?'المقاعد مكتملة':'التسجيل مغلق')).'</span></div><h2>'.esc_html($v['courseName']).'</h2>';
- echo '<div class="seats"><meter min="0" max="'.max(1,intval($v['total'])).'" value="'.intval($v['taken']).'"></meter> '.intval($v['taken']).' من '.intval($v['total']).' مقعد محجوز</div>';
+ $open=ff_open($v);
+ echo '<section class="ff-strip"><div><div class="ff-kicker">'.esc_html($v['cohort']).' <span>'.($open?'التسجيل مفتوح':'التسجيل مغلق').'</span></div><h2>'.esc_html($v['courseName']).'</h2>';
  if($v['mode']==='auto')echo '<small>الجدولة مفعّلة. التبديل يلغي الجدولة.</small>';
  echo '</div>';ff_form('switch',$c,'ff-switch',false);
- echo '<button name="mode" value="'.($open?'closed':'open').'" '.disabled($full&&!$open,true,false).' data-confirm="هل تريد تغيير حالة التسجيل الآن؟">'.ff_icon($open?'lock':'unlock').' '.($open?'إغلاق التسجيل':'فتح التسجيل').'</button>';
- ff_a('enroll',$c,'إدارة المقاعد والجدولة');echo '</form></section>';
+ echo '<button name="mode" value="'.($open?'closed':'open').'" data-confirm="هل تريد تغيير حالة التسجيل الآن؟">'.ff_icon($open?'lock':'unlock').' '.($open?'إغلاق التسجيل':'فتح التسجيل').'</button>';
+ ff_a('enroll',$c,'إدارة التسجيل والجدولة');echo '</form></section>';
 }
 function ff_programs($c,$v,$cs){
  if(ff_access('enroll'))ff_program_strip($c,$v);

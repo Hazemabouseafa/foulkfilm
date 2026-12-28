@@ -30,9 +30,23 @@ add_action('after_setup_theme',function(){
  if(isset($courses['masterclass'])){$courses['masterclass']=$upgrade($courses['masterclass']);update_option('foulk_courses',$courses);}
  update_option('ff_drive_v48',1);
 });
+// Preserve closed registration on upgrades, then use only the selected mode and dates.
+add_action('after_setup_theme',function(){
+ if(get_option('ff_registration_modes_v1'))return;
+ $courses=ff_courses();
+ $site=ff_site();
+ $changed=false;
+ foreach($courses as $id=>$course){
+  $v=array_replace($site,$course);
+  if(($v['taken']??4)>=($v['total']??10)&&$v['mode']!=='closed'){
+   $courses[$id]['mode']='closed';
+   $changed=true;
+  }
+ }
+ if(!$changed||update_option('foulk_courses',$courses))update_option('ff_registration_modes_v1',1);
+},11);
 function ff_at($t){return new DateTimeImmutable($t,new DateTimeZone('Africa/Cairo'));}
 function ff_open($v){
- if($v['taken']>=$v['total'])return false;
  if($v['mode']==='auto')return time()>=ff_at($v['start'])->getTimestamp()&&time()<ff_at($v['deadline'])->getTimestamp();
  return $v['mode']==='open';
 }
@@ -44,7 +58,7 @@ function ff_text($s,$v){
 function ff_config($v){
  $slot=function($d)use($v){return ['date'=>$d,'start'=>ff_at("$d ".$v['from'])->format('c'),'end'=>ff_at("$d ".$v['to'])->format('c')];};
  $ss=[];foreach(ff_lines($v['sessions']) as $i=>$d)$ss[]=$slot($d)+['num'=>$i+1];
- return ['cohort'=>$v['cohort'],'open'=>ff_open($v),'auto'=>$v['mode']==='auto','deadline'=>ff_at($v['deadline'])->format('c'),'totalSeats'=>(int)$v['total'],'takenSeats'=>(int)$v['taken'],'home'=>home_url('/'),'whatsapp'=>$v['wa'],'prices'=>['eg'=>['value'=>$v['eg'],'note'=>$v['egNote'],'url'=>$v['egUrl']],'intl'=>['value'=>$v['usd'],'note'=>$v['intlNote'],'url'=>$v['intlUrl']]],'sessions'=>$ss,'show'=>$slot($v['demo']),'demo'=>$v['demo']];
+ return ['cohort'=>$v['cohort'],'open'=>ff_open($v),'auto'=>$v['mode']==='auto','deadline'=>ff_at($v['deadline'])->format('c'),'home'=>home_url('/'),'whatsapp'=>$v['wa'],'prices'=>['eg'=>['value'=>$v['eg'],'note'=>$v['egNote'],'url'=>$v['egUrl']],'intl'=>['value'=>$v['usd'],'note'=>$v['intlNote'],'url'=>$v['intlUrl']]],'sessions'=>$ss,'show'=>$slot($v['demo']),'demo'=>$v['demo']];
 }
 function ff_first_paint(){
  ?>
@@ -117,7 +131,7 @@ function ff_render(){
     $slot['topics']=array_map('esc_html',$topics);
    }unset($slot);
    $cfg['show']+=['title'=>esc_html($v['extraTitle']),'topics'=>[esc_html($v['extraTopic'])]];
-   unset($cfg['prices'],$cfg['takenSeats'],$cfg['totalSeats']);
+   unset($cfg['prices']);
   }
   $s=strtr($s,['{{axes}}'=>$axes,'{{faq}}'=>$faq,'{{cfg}}'=>ff_json($cfg)]);
  }else{

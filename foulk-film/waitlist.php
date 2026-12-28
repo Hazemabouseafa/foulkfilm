@@ -34,7 +34,7 @@ function ff_export_excel($report=null){
 }
 
 function ff_registration_panel($c,$v){
- $open=ff_open($v);$full=$v['taken']>=$v['total'];
+ $open=ff_open($v);
  $count=(int)(wp_count_posts('ff_interest')->private??0);
  $others=false;
  foreach(ff_courses() as $id=>$course)if($id!==$c&&ff_open(array_replace(ff_site(),$course)))$others=true;
@@ -60,16 +60,14 @@ function ff_registration_panel($c,$v){
  <div class="ff-quick" dir="rtl">
  <section>
  <h3><?=esc_html($v['courseName'])?></h3>
- <span class="state <?=$open?'active':''?>"><?=$open?'التسجيل مفتوح':($full?'اكتملت المقاعد':'التسجيل مغلق')?></span>
- <?=intval($v['taken'])?> من <?=intval($v['total'])?> مقاعد محجوزة
+ <span class="state <?=$open?'active':''?>"><?=$open?'التسجيل مفتوح':'التسجيل مغلق'?></span>
  <p><?=$open?'بطاقة البرنامج والحجز متاحان على الموقع.':($others?'هذا البرنامج مغلق. تظهر قائمة الانتظار عند إغلاق كل البرامج.':'نموذج تسجيل البيانات ظاهر على الصفحة الرئيسية.')?>
- <?php if($full)echo 'راجع المقاعد قبل إعادة الفتح.';
- if($v['mode']==='auto')echo ' الجدولة مفعّلة. التغيير هنا يحوّل التسجيل إلى الوضع اليدوي.';?></p>
+ <?php if($v['mode']==='auto')echo ' الجدولة مفعّلة. التغيير هنا يحوّل التسجيل إلى الوضع اليدوي.';?></p>
  <form method="post" action="<?=esc_url(ff_link('switch',$c))?>">
  <?php wp_nonce_field('ff_switch_'.$c);?>
  <input type="hidden" name="ff_save" value="1">
- <button class="action <?=$open?'stop':''?>" type="submit" name="mode" value="<?=$open?'closed':'open'?>" <?php disabled($full&&!$open);?>><span aria-hidden="true" class="dashicons dashicons-<?=$open?'lock':'unlock'?>"></span><?=$open?'إغلاق التسجيل':'فتح التسجيل'?></button>
- <a href="<?=esc_url(ff_link('enroll',$c))?>">المقاعد والجدولة</a>
+ <button class="action <?=$open?'stop':''?>" type="submit" name="mode" value="<?=$open?'closed':'open'?>"><span aria-hidden="true" class="dashicons dashicons-<?=$open?'lock':'unlock'?>"></span><?=$open?'إغلاق التسجيل':'فتح التسجيل'?></button>
+ <a href="<?=esc_url(ff_link('enroll',$c))?>">التسجيل والجدولة</a>
  </form>
  <?php if(!$v['egUrl']||!$v['intlUrl'])echo '<p>يُستخدم واتساب عند غياب <a href="'.esc_url(ff_link('price',$c)).'">رابط دفع</a>.</p>';?>
  </section>

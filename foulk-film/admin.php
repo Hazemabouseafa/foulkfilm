@@ -6,8 +6,8 @@ function ff_sections(){
  return [
  ['محتوى البرنامج','البطاقة، المحاور، المحاضر والأسئلة','M3 4h18v16H3z M3 9h18M8 4v5m8-5v5M10 12l4 2.5-4 2.5z',
  ['listing'=>'بيانات البرنامج','topics'=>'المحاور','teacher'=>'المحاضر','faq'=>'الأسئلة']],
- ['التسجيل والدفع','المقاعد، الأسعار وخطوات الحجز','M2 5h20v14H2zM2 10h20M6 15h4',
- ['enroll'=>'المقاعد والجدولة','price'=>'الأسعار والدفع','modal'=>'نافذة التسجيل']],
+ ['التسجيل والدفع','المواعيد والأسعار وخطوات الحجز','M2 5h20v14H2zM2 10h20M6 15h4',
+ ['enroll'=>'التسجيل والجدولة','price'=>'الأسعار والدفع','modal'=>'نافذة التسجيل']],
  ['جدول الدورة','المحاضرات ودليل المشاركين','M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
  ['dates'=>'مواعيد المحاضرات','guide'=>'دليل المشاركين']],
  ['الصفحة الرئيسية','الشعار، العناوين والإحصائيات','M2 11L12 3l10 8M5 9v12h5v-7h4v7h5V9',
@@ -36,13 +36,13 @@ add_action('admin_enqueue_scripts',function(){
  if(($_GET['page']??'')!=='foulk')return;
  wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'1.15.0');
  wp_add_inline_style('ff-plex',".wrap.ff,.wrap.ff *:not(.dashicons),#wpbody .wrap.ff .pane :is(input,textarea,button,select){font-family:'IBM Plex Sans Arabic',sans-serif!important}");
- wp_enqueue_style('ff-console',get_theme_file_uri('console.css'),['ff-plex'],'2.5.4');
+ wp_enqueue_style('ff-console',get_theme_file_uri('console.css'),['ff-plex'],'2.7.0');
  $media=in_array($_GET['section']??'',['hero','teacher','design','settings'],true)&&current_user_can('upload_files');
  if($media)wp_enqueue_media();
  wp_enqueue_script('ff-console',get_theme_file_uri('console.js'),$media?['media-editor']:[],'2.5.4',true);
  if(!isset(ff_groups()[sanitize_key($_GET['section']??'')]))return;
- wp_enqueue_script('ff-controls',get_theme_file_uri('controls.js'),[],'2.1.0',true);
- wp_enqueue_style('ff-controls',get_theme_file_uri('controls.css'),[],'1.7.0');
+ wp_enqueue_script('ff-controls',get_theme_file_uri('controls.js'),[],'2.7.0',true);
+ wp_enqueue_style('ff-controls',get_theme_file_uri('controls.css'),[],'2.7.0');
 });
 add_action('admin_init',function(){
  if(($_GET['page']??'')!=='foulk')return;
@@ -65,12 +65,10 @@ add_action('admin_init',function(){
  if($g==='switch'){
  $mode=$post['mode']??'';
  if(!isset($cs[$_GET['course']??''])||!in_array($mode,['open','closed'],true))wp_die('راجع البرنامج وحالة التسجيل.');
- $v=array_replace(ff_site(),$cs[$c]);
- if($mode==='open'&&$v['taken']>=$v['total'])wp_die('اكتملت المقاعد. راجع عدد المقاعد قبل فتح التسجيل.');
  $cs[$c]['mode']=$mode;update_option('foulk_courses',$cs);$g='';
  }elseif($g==='new'){
  $name=sanitize_text_field($post['name']??'');if(!$name)wp_die('اسم البرنامج مطلوب');
- $c='c'.bin2hex(random_bytes(5));$cs[$c]=['mode'=>'closed','taken'=>0,'courseName'=>$name,'mtitle'=>$name,'M2'=>$name,'M3'=>'','M4'=>'','egUrl'=>'','intlUrl'=>''];update_option('foulk_courses',$cs);$g='listing';
+ $c='c'.bin2hex(random_bytes(5));$cs[$c]=['mode'=>'closed','courseName'=>$name,'mtitle'=>$name,'M2'=>$name,'M3'=>'','M4'=>'','egUrl'=>'','intlUrl'=>''];update_option('foulk_courses',$cs);$g='listing';
  }elseif($g==='remove'&&$c!=='masterclass'){
  unset($cs[$c]);update_option('foulk_courses',$cs);$g='';$c='masterclass';
  }elseif($g==='reviews'){
@@ -101,7 +99,7 @@ add_action('admin_init',function(){
   if($v['worldCountries']!==ff_site()['worldCountries'])$v['B39']=(string)count($countries);
  }
  if($g==='dates'&&empty($v['projectLabel']))wp_die('أدخل وصف يوم عرض المشاريع.');
- if($g==='enroll'&&(!$v['total']||$v['taken']>$v['total']||!$v['start']||!$v['deadline']||($v['mode']==='auto'&&$v['deadline']<=$v['start'])))wp_die('راجع عدد المقاعد وتاريخ الفتح والإغلاق.');
+ if($g==='enroll'&&(!$v['start']||!$v['deadline']||($v['mode']==='auto'&&$v['deadline']<=$v['start'])))wp_die('راجع تاريخ الفتح والإغلاق.');
  if($g==='dates'){
  $dates=ff_lines($v['sessions']);if(!$dates||$v['from']>=$v['to'])wp_die('راجع تواريخ المحاضرات وساعاتها');
  foreach(array_merge($dates,[$v['demo']]) as $d)if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$d)||!strtotime($d)||ff_at($d)->format('Y-m-d')!==$d)wp_die('تاريخ غير صالح');

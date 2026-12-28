@@ -1768,7 +1768,6 @@
       const root = document.getElementById("ff");
       const dockBook=document.getElementById("ffDockBook");
       let returnTo;
-      const avail = Math.max(0, cfg.totalSeats - cfg.takenSeats);
       
 
       const rgBtns = root.querySelectorAll(".rg button");

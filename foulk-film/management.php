@@ -38,12 +38,12 @@ function ff_extra_save(&$g,&$c,$post,$cs){
   $number=absint($post['number']??0);
   if(!$number||$number>99999||'الدورة '.$number===$v['cohort'])wp_die('اختر رقم دورة جديد.');
   ff_mark_period($c,'دورة جديدة');
-  $cs[$c]=array_replace($cs[$c],['cohort'=>'الدورة '.$number,'taken'=>0,'mode'=>'closed']);
+  $cs[$c]=array_replace($cs[$c],['cohort'=>'الدورة '.$number,'mode'=>'closed']);
   update_option('foulk_courses',$cs);$g='dates';break;
  case 'copy':
   $name=sanitize_text_field($post['name']??'');if(!$name)wp_die('اسم البرنامج مطلوب.');
   $id='c'.bin2hex(random_bytes(5));
-  $cs[$id]=array_replace($cs[$c],['courseName'=>$name,'mode'=>'closed','taken'=>0,'egUrl'=>'','intlUrl'=>'','M2'=>$name,'M3'=>'','M4'=>'']);
+  $cs[$id]=array_replace($cs[$c],['courseName'=>$name,'mode'=>'closed','egUrl'=>'','intlUrl'=>'','M2'=>$name,'M3'=>'','M4'=>'']);
   update_option('foulk_courses',$cs);$c=$id;$g='listing';break;
  case 'history':
   $entry=get_option('ff_log',[])[$post['version']??'']??null;
@@ -130,7 +130,7 @@ function ff_image_setting($name,$label,$hint,$value,$fallback,$kind){
 }
 function ff_settings_ui($g,$c,$v){
  if($g==='roles'){
-  echo '<section class="pane"><h2>أدوار فريق فُلك</h2><p>المدير يتحكم في كل الأقسام والنشر وتصفير العدادات.</p><p>محرر فُلك يحرر محتوى الموقع والمحاضرات والتقييمات فقط.</p><p>مسؤول التسجيل يتابع الطلبات والتقارير والمقاعد وفتح التسجيل وإغلاقه.</p><p>عيّن الدور من حساب المستخدم في ووردبريس. تغيير الدور الحالي يستبدل صلاحياته السابقة.</p><a class="button" href="'.esc_url(admin_url('users.php')).'">إدارة المستخدمين</a></section>';return;
+  echo '<section class="pane"><h2>أدوار فريق فُلك</h2><p>المدير يتحكم في كل الأقسام والنشر وتصفير العدادات.</p><p>محرر فُلك يحرر محتوى الموقع والمحاضرات والتقييمات فقط.</p><p>مسؤول التسجيل يتابع الطلبات والتقارير وفتح التسجيل وإغلاقه.</p><p>عيّن الدور من حساب المستخدم في ووردبريس. تغيير الدور الحالي يستبدل صلاحياته السابقة.</p><a class="button" href="'.esc_url(admin_url('users.php')).'">إدارة المستخدمين</a></section>';return;
  }
  if($g==='history'){
   $labels=['foulk_site'=>'الموقع','foulk_courses'=>'كل البرامج','foulk_reviews'=>'التقييمات','ff_design'=>'التصميم','ff_settings'=>'الإعدادات','ff_paths'=>'الروابط'];

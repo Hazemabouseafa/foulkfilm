@@ -57,9 +57,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  form.addEventListener('input',e=>describeDate(e.target))
  if(find('mode')){
   const update=()=>{
-   const total=+find('total').value,taken=+find('taken').value
-   find('taken').max=total
-   document.getElementById('ff-left').textContent=taken>total?'الحجوزات تتجاوز إجمالي المقاعد':'المقاعد المتبقية '+(total-taken)
    find('start').parentNode.hidden=find('mode').value!=='auto'
    find('start').required=!find('start').parentNode.hidden
    find('deadline').setCustomValidity(find('mode').value==='auto'&&find('deadline').value<=find('start').value?'اختر موعدًا بعد فتح التسجيل':'')
