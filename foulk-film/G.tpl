@@ -1669,7 +1669,7 @@
           
           <div class="schedule-list" id="ffScheduleList"></div>
           <button type="button" class="cal-extra-banner" id="ffExtraSession">
-            <span>{{extraTitle}} · <span id="ffExtraDate">{{Gnew26}}</span></span>
+            <span>{{guideExtraLabel}}</span>
           </button>
           <div class="cal-box" id="ffCalS" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(20,20,20,0.12);">
             <div class="cal-stripe" aria-hidden="true"></div>
@@ -1739,7 +1739,6 @@ function refreshDates(){
  monthIdx=cfg.months.findIndex(m=>selectedDate.startsWith(m.key))
  document.getElementById('ffDaysSummary').textContent=[...new Set(cfg.sessions.map(s=>s.dow))].join(' و')
  document.getElementById('ffTimeSummary').textContent=[...new Set(cfg.sessions.map(s=>calendarTime.range(s.start,s.end)))].join(' / ')
- document.getElementById('ffExtraDate').textContent=cfg.show.dow+'، '+cfg.show.dateLabel
  renderSchedule()
  renderCalendar()
 }

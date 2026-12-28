@@ -2,6 +2,7 @@
 defined('ABSPATH')||exit;
 function ff_display($v){
  $defaults=ff_schema()['values'];
+ if(trim($v['guideExtraLabel']??'')==='')$v['guideExtraLabel']=$v['extraTitle'];
  if(trim($v['classLocalTime']??'')==='')$v['classLocalTime']=$defaults['classLocalTime'];
  $v['B11']=$v['B34'];$v['join']=$v['B25'];$v['Mnew15']=$v['Mnew1'];
  if($v['B12']===$defaults['B12'])$v['B12']=$v['B37'].' صانع أفلام · '.$v['B39'].' دولة';

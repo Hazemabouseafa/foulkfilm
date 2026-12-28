@@ -106,6 +106,7 @@ function ff_editor($g,$v){
    if($k==='cohort')$val=preg_replace('/^الدورة\s*/u','',$val);
    $att=' id="field-'.$k.'" name="v['.$k.']" ';
    if(in_array($type,['url','image','time','date','datetime-local','email','number'],true)||in_array($k,['B35','B37','B39','trainingHours','tax','usd'],true))$att.=' dir="ltr"';
+   if($k==='guideExtraLabel')$att.=' placeholder="'.esc_attr($v['extraTitle']).'"';
    if($k==='ph69')$att.=' dir="auto"';
    if($k==='scheduleHeading')$att.=' placeholder="'.esc_attr(ff_display(array_replace($v,['scheduleHeading'=>'']))['Gnew25']).'"';
    if($type==='number')$att.=' min="0" max="5000"';
@@ -123,6 +124,7 @@ function ff_editor($g,$v){
    if($k==='ph69')echo '<small>يظهر قبل الكتابة ويختفي بمجرد إدخال البريد. اتركه فارغًا لإخفائه.</small>';
    if($k==='scheduleHeading')echo '<small>اتركه فارغًا لتحديث عدد المحاضرات تلقائيًا، أو اكتب عنوانًا ثابتًا من اختيارك.</small>';
    if($k==='classLocalTime')echo '<small>اكتب اسمًا قصيرًا للقائمة على الموبايل. اتركه فارغًا لاستعادة «توقيتك».</small>';
+   if($k==='guideExtraLabel')echo '<small>مثال «يوم إضافي لعرض المشاريع يوم الخميس ٤ فبراير». لن يُضاف أي تاريخ تلقائيًا. لو تركته فارغًا، يظهر عنوان الجلسة فقط. لتغيير الموعد في التقويم، عدّل مواعيد المحاضرات.</small>';
    if($k==='projectLabel')echo '<small>تظهر الجملة كما تكتبها. لو حابب تعرض اليوم والتاريخ، اكتبهم هنا. تاريخ التقويم مستقل عن النص.</small>';
    if($k==='worldCountries')echo '<small>إضافة دولة أو حذفها يحدّث عدّاد الدول تلقائيًا. قائمة نموذج الانتظار مستقلة.</small>';
    if($k==='countries')echo '<small>اكتب اسم كل دولة في سطر منفصل.</small>';
