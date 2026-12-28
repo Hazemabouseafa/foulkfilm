@@ -145,6 +145,10 @@ body .ff-mast,#ff .wrap .topbar{
 #ff .wrap .topbar{background:#edf0ed;padding-inline:max(20px,calc((100% - 780px)/2));justify-content:space-between}
 #ff .wrap{padding-top:calc(var(--nav-height) + 24px)}
 .ff-footer .ff-tax,.ff-footer .ff-tax a,.ff-footer a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;pointer-events:none;font:inherit!important}
+#wlCountryHint:empty{display:none}
+#wlCountryHint{margin-top:4px;line-height:1.6;overflow-wrap:anywhere}
+#countryToggle>span{min-width:0;text-align:right}
+#countryToggle svg{flex-shrink:0}
 #waitlistForm label[for="wlCity"] span{color:#dc2626}
 #waitlistForm #wlCity{min-height:44px;border-radius:0;padding-inline:0}
 #wlCity::placeholder{color:rgba(20,20,20,.55);opacity:1}

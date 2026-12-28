@@ -341,6 +341,7 @@
                     <span>
                       {{B30}} <span class="text-red-600">*</span>
                       <span id="selectedCountryBadge" class="mr-2 text-xs font-semibold text-tealBrand"></span>
+                      <span id="wlCountryHint" class="block text-right text-sm font-normal text-muted">{{countryHint}}</span>
                     </span>
                     <svg class="acc-chevron w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -348,7 +349,7 @@
                   </button>
 
                   <div id="countryPanel" hidden class="border-t border-ink/10 p-4 bg-surface">
-                    <div id="countryList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
+                    <div id="countryList" data-other-label="{{countryOther}}" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
                     <div id="otherCountryWrap" class="mt-3 hidden">
                       <input
                         id="wlOtherCountry" name="country_other" type="text" placeholder="{{ph71}}"
@@ -556,6 +557,7 @@
       const countryPanel = document.getElementById('countryPanel');
       const countryBadge = document.getElementById('selectedCountryBadge');
 
+      const otherLabel = countryList.dataset.otherLabel || 'أخرى';
       if (countryList) {
         COUNTRIES.forEach((name) => {
           const lbl = document.createElement('label');
@@ -566,7 +568,8 @@
 
         const otherLbl = document.createElement('label');
         otherLbl.className = 'flex items-center gap-2 cursor-pointer py-1';
-        otherLbl.innerHTML = `<input type="radio" name="country" value="أخرى" required class="accent-tealBrand" /><span>أخرى</span>`;
+        otherLbl.innerHTML = `<input type="radio" name="country" value="أخرى" required class="accent-tealBrand" /><span></span>`;
+        otherLbl.lastElementChild.textContent = otherLabel;
         countryList.appendChild(otherLbl);
 
         countryList.addEventListener('change', (e) => {
@@ -574,7 +577,7 @@
           const isOther = val === 'أخرى';
           otherWrap.classList.toggle('hidden', !isOther);
           otherInput.required = isOther;
-          countryBadge.textContent = isOther ? '(أخرى)' : `(${val})`;
+          countryBadge.textContent = isOther ? '(' + otherLabel + ')' : `(${val})`;
           if (!isOther) {
             countryToggle.setAttribute('aria-expanded', 'false');
             countryPanel.hidden = true;
@@ -593,7 +596,7 @@
       if (otherInput) {
         otherInput.addEventListener('input', () => {
           const v = otherInput.value.trim();
-          countryBadge.textContent = v ? `(${v})` : '(أخرى)';
+          countryBadge.textContent = v ? `(${v})` : '(' + otherLabel + ')';
         });
       }
 
