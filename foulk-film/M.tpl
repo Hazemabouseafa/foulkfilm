@@ -585,6 +585,8 @@
     }
 
     /* كاليندر مدمج بدون إحساس صندوق داخل صندوق */
+    #ff #ffProjectLink { text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+    #ff #ffProjectLink:is(:hover,:focus-visible) { background: #ffefaf; }
     #ff .cal-box {
       max-width: 520px;
       margin: 0 auto;
@@ -1681,7 +1683,7 @@
                 <strong>المحاضرة 1</strong>
                 <small>الجمعة، 15 يناير · 7:00 م – 10:00 م بتوقيت مصر</small>
               </div>
-              <div class="cal-extra-banner">{{projectLabel}}</div>
+              <a class="cal-extra-banner" id="ffProjectLink" href="#ffCalS">{{projectLabel}}</a>
             </div>
           </section>
 
@@ -1880,7 +1882,7 @@
 const slots=[...cfg.sessions,cfg.show,{start:cfg.deadline}]
 let selected=slots[0].date,viewMonth,sessionDates,months,deadlineDay
 function refreshDates(){
- const active=slots.find(s=>s.date===selected)||slots[0]
+ const active=selected===cfg.show.date?cfg.show:slots.find(s=>s.date===selected)||slots[0]
  slots.forEach(s=>s.date=calendarTime.day(s.start))
  sessionDates=cfg.sessions.map(s=>s.date)
  cfg.demo=cfg.show.date
@@ -1903,7 +1905,7 @@ function renderCalendar(){
  b.disabled=!b.onclick;b.setAttribute('aria-label',i+' '+document.getElementById('ffCalMonth').textContent);b.setAttribute('aria-pressed',String(selected===day));
  grid.append(b)
  }
- const info=document.getElementById('ffCalInfo'),s=cfg.sessions.find(x=>x.date===selected),deadline=!s&&selected!==cfg.demo
+ const info=document.getElementById('ffCalInfo'),s=selected===cfg.demo?null:cfg.sessions.find(x=>x.date===selected),deadline=!s&&selected!==cfg.demo
  const start=deadline?cfg.deadline:(s||cfg.show).start
  const title=document.createElement('strong'),desc=document.createElement('small')
  title.textContent=s?'المحاضرة '+s.num:deadline?'آخر موعد للتسجيل':cfg.show.title
@@ -1914,6 +1916,15 @@ function shiftMonth(delta){viewMonth+=delta;selected=[...sessionDates,cfg.demo,d
 prev.onclick=()=>shiftMonth(-1);next.onclick=()=>shiftMonth(1);
 
 calendarTime.bind(refreshDates)
+document.getElementById('ffProjectLink').addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+ event.preventDefault()
+ selected=cfg.show.date
+ viewMonth=months.indexOf(selected.slice(0,7))
+ renderCalendar()
+ grid.querySelector('.is-demo').focus({preventScroll:true})
+ grid.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+})
 
       const dl = new Date(cfg.deadline).getTime();
       function tick() {
