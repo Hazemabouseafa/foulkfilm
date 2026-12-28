@@ -315,9 +315,15 @@
                     {{B28}} <span class="text-red-600">*</span>
                   </label>
                   <input
-                    id="wlEmail" name="email" type="email" required dir="ltr" placeholder="{{ph69}}"
+                    id="wlEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="240" aria-describedby="emailHelp emailError" required dir="ltr" placeholder="{{ph69}}"
                     class="w-full border-b border-ink/25 focus:border-tealBrand bg-transparent py-1.5 text-sm text-ink text-left outline-none transition"
                   />
+                  <p id="emailHelp" class="text-sm text-muted mt-2">اكتب بريدًا تستخدمه بانتظام، مثل <bdi dir="ltr">name@example.com</bdi>.</p>
+                  <p id="emailError" role="alert" class="text-sm text-red-700"></p>
+                  <div id="emailCheck" hidden class="text-sm mt-2">
+                    هل تقصد <button type="button" id="emailFix" dir="ltr" class="underline text-tealDark"></button>؟
+                    <button type="button" id="emailKeep" class="underline">العنوان صحيح</button>
+                  </div>
                 </div>
 
                 <div class="bg-surface border border-ink/15 rounded-xl p-4">
@@ -330,26 +336,23 @@
                   />
                 </div>
 
-                <div class="bg-surface border border-ink/15 rounded-xl overflow-hidden">
-                  <button
-                    type="button"
-                    id="countryToggle"
-                    aria-expanded="false"
-                    aria-controls="countryPanel"
-                    class="w-full px-4 py-3.5 flex items-center justify-between text-sm font-bold text-ink hover:bg-neutral-50 transition cursor-pointer"
-                  >
-                    <span>
-                      {{B30}} <span class="text-red-600">*</span>
-                      <span id="selectedCountryBadge" class="mr-2 text-xs font-semibold text-tealBrand"></span>
-                      <span id="wlCountryHint" class="block text-right text-sm font-normal text-muted">{{countryHint}}</span>
+                <div class="bg-surface border border-ink/15 rounded-xl p-4">
+                  <label id="countryLabel" for="countryToggle" class="block text-sm font-bold text-ink mb-2">
+                    {{B30}} <span class="text-red-600" aria-hidden="true">*</span>
+                  </label>
+                  <button type="button" id="countryToggle" aria-expanded="false" aria-controls="countryPanel"
+                    aria-labelledby="countryLabel countryValue" class="w-full border-b border-ink/25 focus:border-tealBrand bg-transparent py-1.5 text-sm text-ink flex items-center justify-between cursor-pointer">
+                    <span id="countryValue">
+                      <span id="wlCountryHint" class="text-muted">{{countryHint}}</span>
+                      <span id="selectedCountryBadge"></span>
                     </span>
                     <svg class="acc-chevron w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>
 
-                  <div id="countryPanel" hidden class="border-t border-ink/10 p-4 bg-surface">
-                    <div id="countryList" data-other-label="{{countryOther}}" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
+                  <div id="countryPanel" hidden class="pt-4 bg-surface">
+                    <div id="countryList" role="radiogroup" aria-labelledby="countryLabel" aria-required="true" data-other-label="{{countryOther}}" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
                     <div id="otherCountryWrap" class="mt-3 hidden">
                       <input
                         id="wlOtherCountry" name="country_other" type="text" placeholder="{{ph71}}"
@@ -577,11 +580,12 @@
           const isOther = val === 'أخرى';
           otherWrap.classList.toggle('hidden', !isOther);
           otherInput.required = isOther;
-          countryBadge.textContent = isOther ? '(' + otherLabel + ')' : `(${val})`;
+          countryBadge.textContent = isOther ? otherInput.value.trim() || otherLabel : val;
           if (!isOther) {
             countryToggle.setAttribute('aria-expanded', 'false');
             countryPanel.hidden = true;
-          }
+            countryToggle.focus({preventScroll:true});
+          } else otherInput.focus();
         });
       }
 
@@ -596,7 +600,7 @@
       if (otherInput) {
         otherInput.addEventListener('input', () => {
           const v = otherInput.value.trim();
-          countryBadge.textContent = v ? `(${v})` : '(' + otherLabel + ')';
+          countryBadge.textContent = v || otherLabel;
         });
       }
 
@@ -615,6 +619,47 @@
       const waitlistSubmit = document.getElementById('wlSubmit');
 
       if (waitlistForm) {
+        const mail = document.getElementById('wlEmail');
+        const error = document.getElementById('emailError');
+        const check = document.getElementById('emailCheck');
+        const fix = document.getElementById('emailFix');
+        let confirmed = '';
+        function mailError(message) {
+          error.textContent = message;
+          check.hidden = true;
+          if (message) mail.setAttribute('aria-invalid','true');
+          else mail.removeAttribute('aria-invalid');
+        }
+        function validateMail() {
+          const value = mail.value.trim();
+          const [user,domain=''] = value.split('@');
+          let message = '';
+          if (!value) message = 'اكتب بريدك الإلكتروني لاستكمال الطلب.';
+          else if (mail.validity.typeMismatch || !/\.[a-z]{2,63}$/i.test(domain) ||
+                   user.length > 64 || /^\.|\.$|\.\./.test(user)) {
+            message = 'راجع البريد الإلكتروني. اكتب الاسم ثم علامة @ ثم النطاق كاملًا، من غير مسافات.';
+          }
+          mailError(message);
+          if (message) return false;
+          const corrections = { 'gmial.com':'gmail.com', 'gamil.com':'gmail.com', 'gmail.con':'gmail.com',
+            'gmail.cm':'gmail.com', 'hotmail.con':'hotmail.com', 'yahoo.con':'yahoo.com', 'outlook.con':'outlook.com' };
+          const suggested = corrections[domain.toLowerCase()];
+          if (suggested && confirmed !== value) {
+            fix.textContent = user + '@' + suggested;
+            check.hidden = false;
+            return false;
+          }
+          return true;
+        }
+        mail.addEventListener('input', () => { confirmed = ''; mailError(''); });
+        mail.addEventListener('blur', () => { if (mail.value) validateMail(); });
+        fix.addEventListener('click', () => { mail.value = fix.textContent; check.hidden = true; mail.focus(); });
+        document.getElementById('emailKeep').addEventListener('click', () => {
+          confirmed = mail.value.trim();
+          check.hidden = true;
+          mail.focus();
+        });
+        waitlistForm.addEventListener('reset', () => { confirmed = ''; mailError(''); });
         const residence = document.getElementById('wlCity');
         residence.addEventListener('input', () => {
           if (residence.hasAttribute('aria-invalid')) {
@@ -633,7 +678,12 @@
             ? (fd.get('country_other') || '').toString().trim()
             : countryChoice;
 
-          if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !whatsapp || !country) {
+          waitlistMsg.textContent = '';
+          if (!validateMail()) {
+            (check.hidden ? mail : fix).focus();
+            return;
+          }
+          if (!name || !whatsapp || !country) {
             waitlistMsg.textContent = {{msg1}};
             waitlistMsg.className = 'text-sm font-semibold text-red-700 pt-1';
             return;
@@ -669,7 +719,15 @@
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload)
             });
-            if (!res.ok) throw new Error('failed');
+            if (!res.ok) {
+              const body = await res.json().catch(() => null);
+              if (body?.code === 'invalid_email') {
+                mailError(body.message);
+                mail.focus();
+                return;
+              }
+              throw new Error('failed');
+            }
             waitlistMsg.textContent = {{msg2}};
             waitlistMsg.className = 'text-sm font-semibold text-tealDark pt-1';
             waitlistForm.reset();

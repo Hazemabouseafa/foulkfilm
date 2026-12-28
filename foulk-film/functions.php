@@ -106,7 +106,7 @@ function ff_render(){
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
  wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.3.0');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.6.3');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.6.4');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
  wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.3.0',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
@@ -153,6 +153,7 @@ function ff_render(){
    foreach(ff_lines($v['worldCountries']) as $country)$tags.=str_replace('{{countryName}}',esc_html($country),$m[1]);
    return $tags;
   },$s);
+  if(trim($v['countryHint']??'')==='')$v['countryHint']=$v['B30'];
   if(trim($v['cityLabel'])==='')$v['cityLabel']=ff_schema()['values']['cityLabel'];
   if(trim($v['cityPlaceholder'])==='')$v['cityPlaceholder']=$v['cityLabel'];
   $s=str_replace('{{review_script}}',ff_read('reviews.tpl'),$s);
@@ -177,8 +178,12 @@ add_action('init',function(){register_post_type('ff_interest',['public'=>false,'
 add_action('rest_api_init',function(){
  register_rest_route('foulk/v1','/waitlist',['methods'=>'POST','permission_callback'=>'__return_true','callback'=>function($req){
  $d=$req->get_json_params();if(!is_array($d))return new WP_Error('invalid','Invalid data',['status'=>400]);
- foreach(['name','email','country','whatsapp'] as $k){if(!is_string($d[$k]??null)||!trim($d[$k])||strlen($d[$k])>240)return new WP_Error('invalid','Invalid field',['status'=>400]);$fields[$k]=sanitize_text_field($d[$k]);}
- if(!is_email($fields['email'])||!preg_match('/^[+0-9٠-٩۰-۹() \-]{7,32}$/u',$fields['whatsapp']))return new WP_Error('invalid','Invalid contact',['status'=>400]);
+ foreach(['name','country','whatsapp'] as $k){if(!is_string($d[$k]??null)||!trim($d[$k])||strlen($d[$k])>240)return new WP_Error('invalid','Invalid field',['status'=>400]);$fields[$k]=sanitize_text_field($d[$k]);}
+ $email=is_string($d['email']??null)?trim($d['email']):'';
+ if(strlen($email)>240||!is_email($email)||!filter_var($email,FILTER_VALIDATE_EMAIL)||!preg_match('/\.[a-z]{2,63}$/iD',$email))
+  return new WP_Error('invalid_email','راجع البريد الإلكتروني واكتبه بصيغة صحيحة مثل name@example.com',['status'=>400]);
+ $fields['email']=$email;
+ if(!preg_match('/^[+0-9٠-٩۰-۹() \-]{7,32}$/u',$fields['whatsapp']))return new WP_Error('invalid','Invalid contact',['status'=>400]);
  $city=is_string($d['city']??null)?sanitize_text_field($d['city']):'';
  if($city===''||!preg_match('/^.{1,100}$/usD',$city))return new WP_Error('invalid_city','اكتب مدينة الإقامة.',['status'=>400]);
  $fields['city']=$city;

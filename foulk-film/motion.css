@@ -145,9 +145,11 @@ body .ff-mast,#ff .wrap .topbar{
 #ff .wrap .topbar{background:#edf0ed;padding-inline:max(20px,calc((100% - 780px)/2));justify-content:space-between}
 #ff .wrap{padding-top:calc(var(--nav-height) + 24px)}
 .ff-footer .ff-tax,.ff-footer .ff-tax a,.ff-footer a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;pointer-events:none;font:inherit!important}
-#wlCountryHint:empty{display:none}
-#wlCountryHint{margin-top:4px;line-height:1.6;overflow-wrap:anywhere}
-#countryToggle>span{min-width:0;text-align:right}
+#waitlistForm #countryToggle{min-height:44px;border-radius:0;padding-inline:0;font-weight:400}
+#countryValue,#emailFix{min-width:0;max-width:100%;text-align:right;overflow-wrap:anywhere}
+#countryValue:has(#selectedCountryBadge:not(:empty)) #wlCountryHint{display:none}
+#wlEmail[aria-invalid=true]{border-color:#b91c1c}
+#emailError:not(:empty){margin-top:6px}
 #countryToggle svg{flex-shrink:0}
 #waitlistForm label[for="wlCity"] span{color:#dc2626}
 #waitlistForm #wlCity{min-height:44px;border-radius:0;padding-inline:0}
@@ -197,6 +199,7 @@ html:has(.ff-mast){scroll-padding-top:10px}
  #stats .grid:has(.globe-frame){grid-template-columns:minmax(0,1fr)}
  #stats .globe-frame{width:min(248px,100%);height:auto;aspect-ratio:1;margin-inline:auto}
  #waitlistForm :is(input:not([type=radio]),select,textarea),#ff .mini-tz select{font-size:16px;text-align:right;min-height:44px;max-width:100%}
+  #waitlistForm #countryToggle{font-size:16px}
  #countryToggle,#waitlistToggle,#ff .cta{min-height:44px}
  #ff .wrap{padding-inline:16px;padding-top:calc(var(--nav-height) + 18px)}
  #ff .wrap .topbar{padding-inline:16px}
