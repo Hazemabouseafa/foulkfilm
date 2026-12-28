@@ -586,7 +586,7 @@
 
     /* كاليندر مدمج بدون إحساس صندوق داخل صندوق */
     #ff #ffProjectLink { text-decoration: none; }
-    #ff #ffProjectLink:is(:hover,:focus-visible) { background: #ffefaf; }
+    #ff #ffProjectLink:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
     #ff .cal-box {
       max-width: 520px;
       margin: 0 auto;
