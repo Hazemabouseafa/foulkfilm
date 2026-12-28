@@ -10,14 +10,14 @@ function ff_menu(){
   'hero'=>['محتوى الموقع','welcome-write-blog',['hero','headline','figures','world','links','widget']],
   'design'=>['التصميم والهوية','art',['design']],
   'programs'=>['البرامج والدورات','video-alt2',['programs','listing','topics','teacher','faq','enroll','price','modal','dates','guide','options']],
-  'people'=>['المتقدمون','groups',['people']],
+  'people'=>['قائمة الانتظار','groups',['people']],
   'reviews'=>['التقييمات','format-quote',['reviews','opinions']],
   'stats'=>['الإحصائيات','chart-area',['stats']],
   'settings'=>['الإعدادات','admin-settings',['settings','history','roles']]
  ];
 }
 function ff_titles(){
- return ff_groups()+[''=>'نظرة عامة','design'=>'التصميم والهوية','programs'=>'كل البرامج','options'=>'العرض والروابط','stats'=>'إحصائيات الزوار','settings'=>'الموقع والمشاركة','roles'=>'الصلاحيات','history'=>'سجل التعديلات','switch'=>'حالة التسجيل','remove'=>'حذف برنامج','new'=>'إضافة برنامج','reset'=>'تصفير العدادات','copy'=>'نسخ برنامج','cycle'=>'بدء دورة','people'=>'المتقدمون'];
+ return ff_groups()+[''=>'نظرة عامة','design'=>'التصميم والهوية','programs'=>'كل البرامج','options'=>'العرض والروابط','stats'=>'إحصائيات الزوار','settings'=>'الموقع والمشاركة','roles'=>'الصلاحيات','history'=>'سجل التعديلات','switch'=>'حالة التسجيل','remove'=>'حذف برنامج','new'=>'إضافة برنامج','reset'=>'تصفير العدادات','copy'=>'نسخ برنامج','cycle'=>'بدء دورة','people'=>'قائمة الانتظار'];
 }
 function ff_access($g){
  if(current_user_can('manage_options'))return true;
@@ -37,7 +37,7 @@ function ff_admin(){
  $g=sanitize_key($_GET['section']??'');$c=ff_course_key();$cs=ff_courses();$v=array_replace(ff_site(),$cs[$c]);
  if(!ff_access($g))wp_die('غير مصرح');
  if(!isset(ff_titles()[$g]))$g='';
- $tabs=[];$name=$g==='people'?'المتقدمون':ff_titles()[$g];
+ $tabs=[];$name=$g==='people'?'قائمة الانتظار':ff_titles()[$g];
  require __DIR__.'/editor-ui.php';?>
  <div class="wrap ff" dir="rtl">
  <aside class="ff-side">
@@ -64,6 +64,10 @@ function ff_admin(){
  switch($g){
  case '':
   if(ff_access('enroll'))ff_program_strip($c,$v);
+  if(ff_access('people')){
+   echo '<section class="pane ff-line"><h2>قائمة الانتظار</h2><span>إجمالي طلبات النموذج المحفوظة · '.intval(wp_count_posts('ff_interest')->private??0).'</span>';
+   ff_a('people',$c,'عرض الطلبات','button');echo '</section>';
+  }
   if(ff_access('stats'))ff_reports($c,true);
   else echo '<p class="ff-hint">اختر أحد الأقسام لتحرير محتوى الموقع أو البرنامج.</p>';
   echo '<section class="pane ff-links"><h2>وصول سريع</h2>';

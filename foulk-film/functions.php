@@ -78,14 +78,6 @@ function ff_teacher_photo($v){
  }
  return $url;
 }
-function ff_residences(){
- return [
-  'غير مقيم في مصر','القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم',
-  'الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان',
-  'أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح',
-  'الأقصر','قنا','شمال سيناء','سوهاج'
- ];
-}
 function ff_render(){
  $v=ff_site();$courses=ff_courses();$route=get_query_var('ff_document');$guide=$route==='guide'||isset($_GET['foulk_guide']);$key=$route?'masterclass':sanitize_key($_GET['foulk_guide']??$_GET['foulk_course']??'');
  if($route&&get_query_var('ff_key'))$key=get_query_var('ff_key');
@@ -100,13 +92,13 @@ function ff_render(){
 
  $s=str_replace('{{brand_image}}','<img class="ff-brand-image" alt="" style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none" src="'.esc_url($logo).'">',$s);
  wp_enqueue_style('ff-plex',get_theme_file_uri('fonts/plex.css'),[],'2.3.0');
- wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.5.6');
+ wp_enqueue_style('ff-motion',get_theme_file_uri('motion.css'),['ff-plex'],'2.6.1');
  if(!$detail)wp_enqueue_script('ff-gsap',get_theme_file_uri('gsap.js'),[],'3.13.0',['in_footer'=>true,'strategy'=>'defer']);
  wp_enqueue_script('ff-scroll',get_theme_file_uri('reveal.js'),$detail?[]:['ff-gsap'],'2.3.0',['in_footer'=>true,'strategy'=>'defer']);
  if($detail){
   if(!ff_open($v)){
    $v['book']=$v['join'];$v['cohortLabel']=$v['closedLabel'];
-   if(!$guide)$s=str_replace('</head>','<style>#ffBuy .cd-title,#ffBuy .cd-grid,#ffBuy .buy-meta-items{display:none}</style></head>',$s);
+   if(!$guide)$s=str_replace('</head>','<style>#ffBuy .cd-title,#ffBuy .cd-grid,#ffBuy .buy-meta{display:none}</style></head>',$s);
   }
   if(!$guide){
    $photo=ff_teacher_photo($v);
@@ -114,6 +106,7 @@ function ff_render(){
   }
   $axes='';foreach(ff_lines($v['axes']) as $t)$axes.='<li>'.esc_html($t).'</li>';
   $faq='';foreach(ff_lines($v['faq']) as $t){[$q,$a]=array_pad(explode('|',$t,2),2,'');$faq.='<details><summary>'.esc_html(trim($q)).'</summary><p>'.esc_html(trim($a)).'</p></details>';}
+  $s=str_replace('{{calendarTime}}',ff_read('calendar-time.js'),$s);
   $cfg=ff_config($v);
   $cfg['cohort']=preg_replace('/^الدورة\s+/u','',$v['cohort']);
   if($guide){
@@ -146,11 +139,8 @@ function ff_render(){
    foreach(ff_lines($v['worldCountries']) as $country)$tags.=str_replace('{{countryName}}',esc_html($country),$m[1]);
    return $tags;
   },$s);
-  if($tpl==='B'){
-   $options='';
-   foreach(ff_residences() as $name)$options.='<option value="'.esc_attr($name).'">'.esc_html($name).'</option>';
-   $s=str_replace('{{residenceOptions}}',$options,$s);
-  }
+  if(trim($v['cityLabel'])==='')$v['cityLabel']=ff_schema()['values']['cityLabel'];
+  if(trim($v['cityPlaceholder'])==='')$v['cityPlaceholder']=$v['cityLabel'];
   $s=str_replace('{{review_script}}',ff_read('reviews.tpl'),$s);
   $reviews=ff_reviews();foreach($reviews as $i=>&$r){$r['num']=$i+1;$r['total']=count($reviews);}unset($r);
   $s=strtr($s,['{{reviews}}'=>ff_json($reviews),'{{endpoint}}'=>ff_json(rest_url('foulk/v1/waitlist')),'{{subtitle}}'=>ff_json($open?$v['available']:$v['none']),'{{countries}}'=>ff_json(ff_lines($v['countries']))]);
@@ -175,8 +165,9 @@ add_action('rest_api_init',function(){
  $d=$req->get_json_params();if(!is_array($d))return new WP_Error('invalid','Invalid data',['status'=>400]);
  foreach(['name','email','country','whatsapp'] as $k){if(!is_string($d[$k]??null)||!trim($d[$k])||strlen($d[$k])>240)return new WP_Error('invalid','Invalid field',['status'=>400]);$fields[$k]=sanitize_text_field($d[$k]);}
  if(!is_email($fields['email'])||!preg_match('/^[+0-9٠-٩۰-۹() \-]{7,32}$/u',$fields['whatsapp']))return new WP_Error('invalid','Invalid contact',['status'=>400]);
- if(!in_array($d['city']??null,ff_residences(),true))return new WP_Error('invalid_city','اختر مدينة الإقامة.',['status'=>400]);
- $fields['city']=$d['city'];
+ $city=is_string($d['city']??null)?sanitize_text_field($d['city']):'';
+ if($city===''||!preg_match('/^.{1,100}$/usD',$city))return new WP_Error('invalid_city','اكتب مدينة الإقامة.',['status'=>400]);
+ $fields['city']=$city;
  $note=$d['note']??'';
  if(!is_string($note)||strlen($note)>2000)return new WP_Error('invalid','Invalid field',['status'=>400]);
  $fields['note']=sanitize_textarea_field($note);

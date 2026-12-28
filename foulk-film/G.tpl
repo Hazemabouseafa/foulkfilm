@@ -1628,15 +1628,8 @@
       <div class="summary-bar" aria-label="ملخص المواعيد">
         <div class="summary-pills">
           <span class="summary-pill">{{Gnew3}} <b id="ffDaysSummary">{{Gnew4}}</b></span>
-          <span class="summary-pill">{{Gnew5}} <b>{{Gnew6}}</b></span>
+          <span class="summary-pill">{{Gnew5}} <b id="ffTimeSummary">{{Gnew6}}</b></span>
           <span class="summary-pill">{{Gnew7}} <b>{{Gnew8}}</b></span>
-        </div>
-        <div class="mini-tz">
-          <label id="ffTzLabel" for="ffTzSelect" style="position:absolute;width:1px;height:1px;overflow:hidden">{{M5}}</label>
-          <select id="ffTzSelect" aria-label="تغيير التوقيت">
-            <option value="Africa/Cairo">{{Gnew9}}</option>
-            <option value="local">{{M7}}</option>
-          </select>
         </div>
       </div>
 
@@ -1680,6 +1673,13 @@
           </button>
           <div class="cal-box" id="ffCalS" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(20,20,20,0.12);">
             <div class="cal-stripe" aria-hidden="true"></div>
+            <div class="mini-tz">
+              <label id="ffTzLabel" for="ffTzSelect" style="position:absolute;width:1px;height:1px;overflow:hidden">{{M5}}</label>
+              <select id="ffTzSelect" aria-label="تغيير التوقيت">
+                <option value="Africa/Cairo">{{Gnew9}}</option>
+                <option value="local">{{M7}}</option>
+              </select>
+            </div>
             <div class="cal-head">
               <button type="button" class="cal-nav" id="ffCalPrev" aria-label="الشهر السابق"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
               <span class="cal-month" id="ffCalMonth">نوفمبر 2026</span>
@@ -1690,7 +1690,7 @@
               <span>{{M22}} <i class="lg-sq" style="background:#e5c644;border:1px solid #141414"></i></span>
               <span>{{M23}} <i class="lg-sq" style="background:#116c51"></i></span>
             </div>
-            <div class="cal-active-info" id="ffCalInfo">
+            <div class="cal-active-info" id="ffCalInfo" aria-live="polite">
               <strong>
                 <span class="cal-title-badge">{{Gnew27}}</span>
                 <span class="cal-topics-wrap">
@@ -1719,34 +1719,30 @@
     (() => {
       const cfg={{cfg}};
 cfg.cohortNumber=cfg.cohort;
-function describe(slot){
- const date=new Date(slot.start);
- const fmt=options=>date.toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',...options});
- slot.dow=fmt({weekday:'long'});
- slot.dateLabel=fmt({day:'numeric',month:'long',year:'numeric'});
-}
+{{calendarTime}}
 cfg.extraSession=cfg.show;
 const slots=[...cfg.sessions,cfg.show];
-slots.forEach(describe);
-cfg.months=[...new Set(slots.map(s=>s.date.slice(0,7)))].sort().map(key=>{
- const date=new Date(key+'-01T12:00:00Z'),year=date.getUTCFullYear(),month=date.getUTCMonth();
- return {key,year,month,title:date.toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'Africa/Cairo'}),days:new Date(Date.UTC(year,month+1,0)).getUTCDate()}
-});
-document.getElementById('ffExtraDate').textContent=cfg.show.dow+'، '+cfg.show.dateLabel;
-
-
-      let selectedDate = cfg.sessions[0].date;
-      let monthIdx = 0;
-      let tzMode = "Africa/Cairo";
-      const root = document.getElementById("ff");
-      function formatTimeRange(){
- const slot=slots.find(s=>s.date===selectedDate)||slots[0];
- const local=tzMode==='local',timeZone=local?Intl.DateTimeFormat().resolvedOptions().timeZone:'Africa/Cairo';
- const fmt=t=>new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{timeZone,hour:'numeric',minute:'2-digit',hour12:true});
- return {range:fmt(slot.start)+' – '+fmt(slot.end),tzLabel:local?timeZone:'بتوقيت مصر'};
+let selectedDate=slots[0].date,monthIdx=0;
+const root=document.getElementById('ff')
+function refreshDates(){
+ const active=slots.find(s=>s.date===selectedDate)||slots[0]
+ for(const slot of slots){
+  slot.date=calendarTime.day(slot.start)
+  slot.dow=calendarTime.date(slot.start,{weekday:'long'})
+  slot.dateLabel=calendarTime.date(slot.start,{day:'numeric',month:'long',year:'numeric'})
+ }
+ selectedDate=active.date
+ cfg.months=[...new Set(slots.map(s=>s.date.slice(0,7)))].sort().map(key=>{
+  const date=new Date(key+'-01T12:00:00Z'),year=date.getUTCFullYear(),month=date.getUTCMonth()
+  return {key,year,month,title:date.toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}),days:new Date(Date.UTC(year,month+1,0)).getUTCDate()}
+ })
+ monthIdx=cfg.months.findIndex(m=>selectedDate.startsWith(m.key))
+ document.getElementById('ffDaysSummary').textContent=[...new Set(cfg.sessions.map(s=>s.dow))].join(' و')
+ document.getElementById('ffTimeSummary').textContent=[...new Set(cfg.sessions.map(s=>calendarTime.range(s.start,s.end)))].join(' / ')
+ document.getElementById('ffExtraDate').textContent=cfg.show.dow+'، '+cfg.show.dateLabel
+ renderSchedule()
+ renderCalendar()
 }
-
-
       const scheduleEl = document.getElementById("ffScheduleList");
       const extraEl = document.getElementById("ffExtraSession");
       function renderSchedule() {
@@ -1795,7 +1791,7 @@ document.getElementById('ffExtraDate').textContent=cfg.show.dow+'، '+cfg.show.d
 
       const dows = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
       function renderCalendar() {
-        const t = formatTimeRange();
+
         const m = cfg.months[monthIdx] || cfg.months[0];
         document.getElementById("ffCalMonth").textContent = m.title;
         document.getElementById("ffCalPrev").disabled = monthIdx === 0;
@@ -1838,24 +1834,21 @@ document.getElementById('ffExtraDate').textContent=cfg.show.dow+'، '+cfg.show.d
           .join("");
         document.getElementById("ffCalInfo").innerHTML = `
           <strong><span class="cal-title-badge">${active.title}:</span><span class="cal-topics-wrap">${topicSpans}</span></strong>
-          <small>${active.dow}، ${active.dateLabel} · ${t.range} ${t.tzLabel}</small>
+          <small>${active.dow}، ${active.dateLabel} · ${calendarTime.range(active.start,active.end)} ${calendarTime.label(active.start)}</small>
         `;
       }
 
-      document.getElementById("ffCalPrev").addEventListener("click", () => {
-        if (monthIdx > 0) { monthIdx--; renderCalendar(); }
-      });
-      document.getElementById("ffCalNext").addEventListener("click", () => {
-        if (monthIdx < cfg.months.length - 1) { monthIdx++; renderCalendar(); }
-      });
-
-      const tzSelect = document.getElementById("ffTzSelect");
-      const tzLabel = document.getElementById("ffTzLabel");
-      tzSelect.addEventListener("change", () => {
-        tzMode = tzSelect.value;
-        tzLabel.textContent = tzMode === "local" ? "المواعيد حسب توقيت الجهاز" : "المواعيد بتوقيت مصر";
+      function showMonth(index){
+        monthIdx=index;
+        selectedDate=slots.find(s=>s.date.startsWith(cfg.months[index].key)).date;
         renderSchedule();
         renderCalendar();
+      }
+      document.getElementById("ffCalPrev").addEventListener("click", () => {
+        if (monthIdx > 0) showMonth(monthIdx-1);
+      });
+      document.getElementById("ffCalNext").addEventListener("click", () => {
+        if (monthIdx < cfg.months.length - 1) showMonth(monthIdx+1);
       });
 
       const cohortBtn = document.getElementById("ffCohortBtn");
@@ -1878,8 +1871,7 @@ document.getElementById('ffExtraDate').textContent=cfg.show.dow+'، '+cfg.show.d
 
       const cohortNumEl = document.getElementById("ffCohortNum");
       if (cohortNumEl && cfg.cohortNumber) cohortNumEl.textContent = cfg.cohortNumber;
-      renderSchedule();
-      renderCalendar();
+      calendarTime.bind(refreshDates);
     })();
   </script>
 </body>

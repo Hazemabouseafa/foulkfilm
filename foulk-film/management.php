@@ -83,7 +83,7 @@ function ff_extra_save(&$g,&$c,$post,$cs){
   }
   foreach(['home',$c,'guide_'.$c] as $page){
    $item=$post['seo'][$page]??[];
-   $s['pages'][$page]=['title'=>sanitize_text_field($item['title']??''),'description'=>sanitize_text_field($item['description']??''),'image'=>ff_url_value($item['image']??'')];
+   $s['pages'][$page]=['meta_title'=>sanitize_text_field($item['meta_title']??''),'title'=>sanitize_text_field($item['title']??''),'description'=>sanitize_text_field($item['description']??''),'image'=>ff_url_value($item['image']??'')];
   }
   update_option('ff_settings',$s);break;
  case 'design':
@@ -98,9 +98,10 @@ function ff_extra_save(&$g,&$c,$post,$cs){
  return true;
 }
 function ff_people($c){
+ echo '<p class="ff-hint">طلبات نموذج الانتظار المحفوظة عند إغلاق التسجيل. ضغطات روابط الدفع تظهر في إحصائيات الزوار فقط.</p>';
  echo '<div class="ff-filter"><input type="search" placeholder="بحث بالاسم أو الهاتف أو البلد" aria-label="بحث في الطلبات" id="ff-find"><select id="ff-state" aria-label="الحالة"><option value="">كل الحالات</option>';
  foreach(ff_statuses() as $k=>$label)echo '<option value="'.$k.'">'.$label.'</option>';
- echo '</select><a class="button button-primary" href="'.esc_url(ff_excel_link($c)).'">كل الطلبات Excel</a><a class="button" href="'.esc_url(wp_nonce_url(ff_link('export',$c),'ff_csv')).'">CSV</a></div>';
+ echo '</select><a class="button button-primary" href="'.esc_url(ff_excel_link($c)).'">طلبات الانتظار Excel</a><a class="button" href="'.esc_url(wp_nonce_url(ff_link('export',$c),'ff_csv')).'">CSV</a></div>';
  echo '<p role="status" id="ff-count"></p>';
  foreach(ff_list() as $p){
   $r=get_post_meta($p->ID,'_ff_data',true);if(!is_array($r))continue;
@@ -161,7 +162,8 @@ function ff_settings_ui($g,$c,$v){
   echo '<h2>الصيانة</h2><label><input type="checkbox" name="maintenance" '.checked(!empty($settings['maintenance']),true,false).'> عرض صفحة صيانة للزوار</label><label>رسالة الزوار<textarea name="message">'.esc_textarea($settings['message']??'').'</textarea></label><h2>محركات البحث ومشاركة الروابط</h2>';
   foreach(['home'=>'الرئيسية',$c=>'البرنامج','guide_'.$c=>'دليل الدورة'] as $key=>$title){
    echo '<details><summary>'.$title.'</summary>';
-   foreach(['title'=>'عنوان المشاركة','description'=>'الوصف'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="text" value="'.esc_attr($settings['pages'][$key][$k]??'').'"></label>';
+   $defaults=ff_meta_defaults($key,$v);
+   foreach(['meta_title'=>'عنوان التبويب ومحركات البحث','title'=>'عنوان المشاركة','description'=>'وصف الصفحة والمشاركة'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="text" placeholder="'.esc_attr($defaults[$k]).'" value="'.esc_attr($settings['pages'][$key][$k]??'').'"></label>';
    ff_image_setting('seo['.$key.'][image]','صورة مخصصة لهذه الصفحة','اتركها فارغة لاستخدام صورة المشاركة العامة.',$settings['pages'][$key]['image']??'',ff_share_default($settings)?:$default,'page');
    echo '</details>';
   }

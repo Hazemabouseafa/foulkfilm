@@ -10,11 +10,12 @@ function ff_mark_period($c,$reason){
  $list=ff_periods($c);
  $last=(int)($list[count($list)-1]['end']??0);
  $query=$wpdb->prepare("SELECT COUNT(DISTINCT CASE WHEN action_key='view' THEN visitor END) visitors,
-  SUM(CASE WHEN action_key IN ('book','dock') THEN 1 ELSE 0 END) clicks
+  SUM(CASE WHEN action_key IN ('book','dock') THEN 1 ELSE 0 END) clicks,
+  SUM(CASE WHEN action_key IN ('pay_eg','pay_intl') THEN 1 ELSE 0 END) payment_clicks
   FROM $table WHERE id > %d AND id <= %d AND page_key=%s",$last,(int)$id,$c);
  $summary=$wpdb->get_row($query);
  if(!$summary||$wpdb->last_error)wp_die('تعذّر حفظ ملخص الفترة.');
- $list[]=['end'=>(int)$id,'time'=>current_time('mysql'),'user'=>wp_get_current_user()->display_name,'reason'=>$reason,'cohort'=>array_replace(ff_site(),ff_courses()[$c])['cohort'],'visitors'=>(int)$summary->visitors,'clicks'=>(int)$summary->clicks];
+ $list[]=['end'=>(int)$id,'time'=>current_time('mysql'),'user'=>wp_get_current_user()->display_name,'reason'=>$reason,'cohort'=>array_replace(ff_site(),ff_courses()[$c])['cohort'],'visitors'=>(int)$summary->visitors,'clicks'=>(int)$summary->clicks,'payment_clicks'=>(int)$summary->payment_clicks];
  if(!update_option('ff_periods_'.$c,$list,false))wp_die('تعذّر حفظ الفترة.');
 }
 function ff_range($c,$compact=false){
@@ -53,11 +54,11 @@ function ff_numbers($c,$where){
   return (int)$wpdb->get_var("SELECT COUNT(*) FROM (SELECT visitor FROM $t WHERE $where GROUP BY visitor HAVING SUM(CASE WHEN $first THEN 1 ELSE 0 END)>0 AND SUM(CASE WHEN $second THEN 1 ELSE 0 END)>0) matched");
  };
  $rate=fn($n,$total)=>$total?round(100*$n/$total,1).'%':'—';
- $clicked=$both("$key AND action_key='view'","$key AND action_key IN ('book','dock')");
+ $clicked=$both("$key AND action_key='view'","$key AND action_key IN ('pay_eg','pay_intl')");
  $transition=$both("page_key='home' AND action_key='view'","action_key='details' AND ($target)");
  $rows=$wpdb->get_results("SELECT action_key,COUNT(*) hits,COUNT(DISTINCT visitor) people FROM $t WHERE $where AND ($key OR (action_key='details' AND ($target)) OR action_key='wait_submit') GROUP BY action_key",OBJECT_K);
- $clicks=(int)($rows['book']->hits??0)+(int)($rows['dock']->hits??0);
- $metrics=['زوار الموقع'=>$site,'زوار البرنامج'=>$views,'ضغطات التسجيل'=>$clicks,'نسبة الضغط'=>$rate($clicked,$views),'من الرئيسية للبرنامج'=>$rate($transition,$home)];
+ $clicks=(int)($rows['pay_eg']->hits??0)+(int)($rows['pay_intl']->hits??0);
+ $metrics=['زوار الموقع'=>$site,'زوار البرنامج'=>$views,'ضغطات رابط الدفع'=>$clicks,'نسبة الضغط على رابط الدفع'=>$rate($clicked,$views),'من الرئيسية للبرنامج'=>$rate($transition,$home)];
  $daily=$wpdb->get_results("SELECT event_day,COUNT(DISTINCT visitor) visitors,COUNT(*) views FROM $t WHERE $where AND action_key='view' GROUP BY event_day ORDER BY event_day");
  $sets=[];
  foreach(['location'=>'الموقع التقريبي','ref_host'=>'مصدر الزيارة','device'=>'الأجهزة','browser'=>'المتصفحات'] as $field=>$label){
@@ -69,8 +70,15 @@ function ff_numbers($c,$where){
    $sets[$label][]=[$text?:($field==='ref_host'?'مباشر أو غير معروف':'غير محدد'),$i->people,$i->hits];
   }
  }
- $actions=['details'=>'تفاصيل البرنامج من الرئيسية','jump'=>'الانتقال للتسجيل','book'=>'زر التسجيل الرئيسي','dock'=>'الشريط السفلي','form_eg'=>'متابعة من مصر','form_intl'=>'متابعة من الخارج','wait_book'=>'الانتظار من أعلى الصفحة','wait_dock'=>'الانتظار من الشريط','wait_submit'=>'إرسال نموذج الانتظار'];
- foreach($actions as $k=>$label)$sets['أزرار التسجيل'][]=[$label,$rows[$k]->people??0,$rows[$k]->hits??0];
+ $groups=[
+  'ضغطات روابط الدفع'=>['pay_eg'=>'رابط الدفع من مصر','pay_intl'=>'رابط الدفع من خارج مصر'],
+  'التفاعل مع التسجيل'=>['details'=>'تفاصيل البرنامج من الرئيسية','jump'=>'الانتقال للتسجيل','book'=>'فتح التسجيل من الزر الرئيسي','dock'=>'فتح التسجيل من الشريط السفلي','out_whatsapp'=>'الانتقال إلى واتساب'],
+  'الوصول إلى نموذج الانتظار'=>['wait_book'=>'من أعلى الصفحة','wait_dock'=>'من الشريط السفلي']
+ ];
+ foreach(['form_eg'=>'متابعة من مصر','form_intl'=>'متابعة من الخارج','wait_submit'=>'ضغط زر الانتظار'] as $k=>$label){
+  if(isset($rows[$k]))$groups['ضغطات سابقة غير مصنفة'][$k]=$label;
+ }
+ foreach($groups as $group=>$actions)foreach($actions as $k=>$label)$sets[$group][]=[$label,$rows[$k]->people??0,$rows[$k]->hits??0];
  return compact('metrics','sets','daily');
 }
 function ff_report_download($c){
@@ -101,7 +109,7 @@ function ff_reports($c,$compact=false){
  if($compact)ff_a('stats',$c,'التقرير الكامل');
  echo '</div><div class="ff-metrics">';
  $metrics=$data['metrics'];
- if($compact){unset($metrics['من الرئيسية للبرنامج']);$metrics['طلبات الانتظار']=(int)(wp_count_posts('ff_interest')->private??0);}
+ if($compact)unset($metrics['من الرئيسية للبرنامج']);
  foreach($metrics as $key=>$value)echo '<div>'.esc_html($key).'<strong dir="ltr">'.esc_html($value).'</strong></div>';
  echo '</div>';
  $points=[];foreach($data['daily'] as $d)$points[$d->event_day]=(int)$d->visitors;
@@ -128,9 +136,9 @@ function ff_reports($c,$compact=false){
    $day=current_datetime()->modify('-'.($d-1).' days')->format('Y-m-d');
    echo '<span>'.$label.' · '.(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(DISTINCT visitor) FROM $t WHERE $sql AND action_key='view' AND event_day >= %s",$day)).'</span>';
   }
-  echo '</div><small>طلبات الانتظار تشمل كل الفترات. أكثر المواقع زيارة · '.esc_html(implode('، ',array_column(array_slice($data['sets']['الموقع التقريبي'],0,3),0))?:'لا توجد بيانات').'</small></section>';return;
+  echo '</div><small>ضغطات رابط الدفع لا تؤكد الدفع. أكثر المواقع زيارة · '.esc_html(implode('، ',array_column(array_slice($data['sets']['الموقع التقريبي'],0,3),0))?:'لا توجد بيانات').'</small></section>';return;
  }
- echo '<small>نسبة الضغط تخص زوار البرنامج الذين ضغطوا التسجيل. الانتقال يُحسب من زوار الرئيسية الذين ضغطوا رابط البرنامج. الضغط لا يثبت الدفع. الزيارات العامة تشمل الموقع كله ضمن الفترة المختارة.</small></section>';
+ echo '<small>تُحسب كل ضغطة على رابط الدفع الخارجي بعد الموافقة. النسبة تحسب الزائر مرة واحدة. فتح نافذة التسجيل وواتساب لا يدخلان في هذا العداد. الانتقال يُحسب من زوار الرئيسية الذين ضغطوا رابط البرنامج. الضغط لا يثبت الدفع. الزيارات العامة تشمل الموقع كله ضمن الفترة المختارة.</small></section>';
  foreach($data['sets'] as $name=>$items){
   echo '<details class="pane"><summary>'.$name.'</summary><table><thead><tr><th>التفصيل</th><th>الزوار</th><th>المرات</th></tr></thead><tbody>';
   foreach($items as [$text,$unique,$hits])echo '<tr><td>'.esc_html($text).'</td><td>'.intval($unique).'</td><td>'.intval($hits).'</td></tr>';
@@ -140,7 +148,7 @@ function ff_reports($c,$compact=false){
  if(!$periods)echo '<p>لم يتم تصفير العدادات من قبل.</p>';
  foreach(array_reverse($periods,true) as $index=>$row){
   echo '<div class="ff-line"><a href="'.esc_url(add_query_arg('period',$index,ff_link('stats',$c))).'">'.esc_html($row['cohort'].' · '.$row['reason']).'</a>';
-  if(isset($row['visitors']))echo '<span>'.intval($row['visitors']).' زائر للبرنامج · '.intval($row['clicks']).' ضغطة تسجيل</span>';
+  if(isset($row['visitors']))echo '<span>'.intval($row['visitors']).' زائر للبرنامج · '.intval($row['clicks']).' ضغطة تسجيل'.(isset($row['payment_clicks'])?' · '.intval($row['payment_clicks']).' ضغطة على رابط الدفع':'').'</span>';
   echo '<small>'.esc_html($row['user'].' · '.$row['time']).'</small></div>';
  }
  if(ff_access('reset')){

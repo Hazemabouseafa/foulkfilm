@@ -1603,13 +1603,6 @@
                   
                 </span>
               </div>
-              <div class="mini-tz">
-                <label id="ffTzLabel" for="ffTzSelect" style="position:absolute;width:1px;height:1px;overflow:hidden">{{M5}}</label>
-                <select id="ffTzSelect" aria-label="تغيير التوقيت">
-                  <option value="Africa/Cairo">{{M6}}</option>
-                  <option value="local" title="{{classLocalTime}}">{{classLocalTime}}</option>
-                </select>
-              </div>
             </div>
             <div class="cd-title">{{M8}}</div>
             <div class="cd-grid" aria-live="off">
@@ -1666,6 +1659,13 @@
             <h3>{{M20}}</h3>
             <div class="cal-box">
               <div class="cal-stripe" aria-hidden="true"></div>
+              <div class="mini-tz">
+                <label id="ffTzLabel" for="ffTzSelect" style="position:absolute;width:1px;height:1px;overflow:hidden">{{M5}}</label>
+                <select id="ffTzSelect" aria-label="تغيير التوقيت">
+                  <option value="Africa/Cairo">{{M6}}</option>
+                  <option value="local" title="{{classLocalTime}}">{{classLocalTime}}</option>
+                </select>
+              </div>
               <div class="cal-head">
                 <button type="button" class="cal-nav" id="ffCalPrev" aria-label="الشهر السابق"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
                 <span class="cal-month" id="ffCalMonth">يناير 2027</span>
@@ -1677,7 +1677,7 @@
                 <span>{{M22}} <i class="lg-sq" style="background:#e5c644"></i></span>
                 <span>{{M23}} <i class="lg-sq" style="background:#116c51"></i></span>
               </div>
-              <div class="cal-active-info" id="ffCalInfo">
+              <div class="cal-active-info" id="ffCalInfo" aria-live="polite">
                 <strong>المحاضرة 1</strong>
                 <small>الجمعة، 15 يناير · 7:00 م – 10:00 م بتوقيت مصر</small>
               </div>
@@ -1764,7 +1764,7 @@
 
   <script>
     (() => {
-      const cfg = {{cfg}};let region="eg",tzMode="Africa/Cairo";
+      const cfg = {{cfg}};let region="eg";
       const root = document.getElementById("ff");
       const dockBook=document.getElementById("ffDockBook");
       let returnTo;
@@ -1867,14 +1867,30 @@
         const target = base
           ? `${base}${base.includes("?") ? "&" : "?"}cohort=${cfg.cohort}&region=${region}`
           : `${cfg.whatsapp}?text=${encodeURIComponent(`مرحبًا، أرغب في التسجيل في الدورة ${cfg.cohort} (${cfg.prices[region].value})`)}`;
+        const destination = new URL(target,location.href);
+        if (/^https?:$/.test(destination.protocol) && destination.origin !== location.origin) {
+          const whatsapp = !base || /(^|\.)(wa\.me|whatsapp\.com|whatsapp\.net)$/i.test(destination.hostname);
+          document.dispatchEvent(new CustomEvent('ff:outbound',{detail:whatsapp?'out_whatsapp':'pay_'+region}));
+        }
         window.open(target, "_blank", "noopener");
       });
 
 
       const grid=document.getElementById('ffCalGrid'),prev=document.getElementById('ffCalPrev'),next=document.getElementById('ffCalNext');
-const sessionDates=cfg.sessions.map(s=>s.date), months=[...new Set([cfg.deadline.slice(0,10),...sessionDates,cfg.demo].filter(Boolean).map(d=>d.slice(0,7)))].sort();
-let selected=sample(), viewMonth=months.indexOf(selected.slice(0,7));
-function sample(){return sessionDates[0]||cfg.demo||cfg.deadline.slice(0,10)}
+{{calendarTime}}
+const slots=[...cfg.sessions,cfg.show,{start:cfg.deadline}]
+let selected=slots[0].date,viewMonth,sessionDates,months,deadlineDay
+function refreshDates(){
+ const active=slots.find(s=>s.date===selected)||slots[0]
+ slots.forEach(s=>s.date=calendarTime.day(s.start))
+ sessionDates=cfg.sessions.map(s=>s.date)
+ cfg.demo=cfg.show.date
+ deadlineDay=slots[slots.length-1].date
+ months=[...new Set(slots.map(s=>s.date.slice(0,7)))].sort()
+ selected=active.date
+ viewMonth=months.indexOf(selected.slice(0,7))
+ renderCalendar()
+}
 function renderCalendar(){
  const month=months[viewMonth], date=new Date(month+'-01T12:00:00Z'),fmt=(d,o)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',...o}).format(d)
  document.getElementById('ffCalMonth').textContent=fmt(date,{month:'long',year:'numeric'})
@@ -1883,34 +1899,22 @@ function renderCalendar(){
  grid.innerHTML=['س','ح','ن','ث','ر','خ','ج'].map(d=>'<div class="cal-dow">'+d+'</div>').join('')+'<div></div>'.repeat((date.getUTCDay()+1)%7)
  for(let i=1;i<=days;i++){
  const day=month+'-'+String(i).padStart(2,'0'),b=document.createElement('button')
- b.type='button';b.textContent=i;b.className='cal-day'+(sessionDates.includes(day)?' is-session':'')+(cfg.demo===day?' is-demo':'')+(cfg.deadline.startsWith(day)?' is-deadline':'')+(selected===day?' is-selected':'')
- if(sessionDates.includes(day)||day===cfg.demo||cfg.deadline.startsWith(day))b.onclick=()=>{selected=day;renderCalendar()}
+ b.type='button';b.textContent=i;b.className='cal-day'+(sessionDates.includes(day)?' is-session':'')+(cfg.demo===day?' is-demo':'')+(deadlineDay===day?' is-deadline':'')+(selected===day?' is-selected':'')
+ if(sessionDates.includes(day)||day===cfg.demo||deadlineDay===day)b.onclick=()=>{selected=day;renderCalendar()}
  b.disabled=!b.onclick;b.setAttribute('aria-label',i+' '+document.getElementById('ffCalMonth').textContent);b.setAttribute('aria-pressed',String(selected===day));
  grid.append(b)
  }
  const info=document.getElementById('ffCalInfo'),s=cfg.sessions.find(x=>x.date===selected),deadline=!s&&selected!==cfg.demo
- const zone=tzMode==='local'?Intl.DateTimeFormat().resolvedOptions().timeZone:'Africa/Cairo'
- const clock=t=>fmt(new Date(t),{hour:'numeric',minute:'2-digit',timeZone:zone,hour12:true})
  const start=deadline?cfg.deadline:(s||cfg.show).start
  const title=document.createElement('strong'),desc=document.createElement('small')
  title.textContent=s?'المحاضرة '+s.num:deadline?'آخر موعد للتسجيل':'يوم عرض ومناقشة المشاريع'
- desc.textContent=fmt(new Date(start),{timeZone:zone,weekday:'long',day:'numeric',month:'long'})+' · '+clock(start)+(deadline?'':' – '+clock((s||cfg.show).end))+' '+(zone==='Africa/Cairo'?'بتوقيت مصر':zone)
+ desc.textContent=calendarTime.date(start,{weekday:'long',day:'numeric',month:'long'})+' · '+calendarTime.range(start,deadline?null:(s||cfg.show).end)+' '+calendarTime.label(start)
  info.replaceChildren(title,desc)
 }
-function shiftMonth(delta){viewMonth+=delta;selected=[...sessionDates,cfg.demo,cfg.deadline.slice(0,10)].find(x=>x&&x.startsWith(months[viewMonth]));renderCalendar()}
+function shiftMonth(delta){viewMonth+=delta;selected=[...sessionDates,cfg.demo,deadlineDay].find(x=>x&&x.startsWith(months[viewMonth]));renderCalendar()}
 prev.onclick=()=>shiftMonth(-1);next.onclick=()=>shiftMonth(1);
 
-const tzSelect = document.getElementById("ffTzSelect");
-      const tzLabel = document.getElementById("ffTzLabel");
-      tzSelect.addEventListener("change", () => {
-        tzMode = tzSelect.value;
-        tzLabel.textContent = tzMode === "local"
-          ? `المواعيد الآن حسب توقيت جهازك (${Intl.DateTimeFormat().resolvedOptions().timeZone || "المحلي"})`
-          : "المواعيد الآن بتوقيت مصر";
-        renderCalendar();
-      });
-
-      renderCalendar();
+calendarTime.bind(refreshDates)
 
       const dl = new Date(cfg.deadline).getTime();
       function tick() {

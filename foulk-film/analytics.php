@@ -51,7 +51,7 @@ function ff_analytics_client($page,$open){
   if(ff_open(array_replace(ff_site(),$course)))$links[$id]=ff_program_url($id);
  }
  $config=['endpoint'=>rest_url('foulk/v1/event'),'page'=>$page,'open'=>$open,'links'=>$links,'nonce'=>wp_create_nonce('wp_rest')];
- wp_enqueue_script('ff-analytics',get_theme_file_uri('analytics.js'),[],'2.0',['in_footer'=>true,'strategy'=>'defer']);
+ wp_enqueue_script('ff-analytics',get_theme_file_uri('analytics.js'),[],'2.6.0',['in_footer'=>true,'strategy'=>'defer']);
  wp_add_inline_script('ff-analytics','window.ffAnalytics='.ff_json($config).';','before');
 }
 add_action('rest_api_init',function(){
@@ -65,8 +65,8 @@ add_action('rest_api_init',function(){
    $page=$request['page'];$event=$request['event'];$visitor=$request['visitor'];
    if(!is_string($visitor)||!preg_match('/^[a-f0-9]{32}$/D',$visitor)||!is_string($page)||!is_string($event))return new WP_Error('bad_event','Invalid event',['status'=>400]);
    $allowed=['view'];
-   if($page==='home')$allowed=array_merge($allowed,['details','wait_submit']);
-   elseif(isset(ff_courses()[$page]))$allowed=array_merge($allowed,['book','dock','form_eg','form_intl','wait_book','wait_dock','jump']);
+   if($page==='home')$allowed=array_merge($allowed,['details']);
+   elseif(isset(ff_courses()[$page]))$allowed=array_merge($allowed,['book','dock','pay_eg','pay_intl','out_whatsapp','wait_book','wait_dock','jump']);
    elseif($page!=='guide')$allowed=[];
    if(!in_array($event,$allowed,true))return new WP_Error('invalid_action','Invalid action',['status'=>400]);
    $hash=hash_hmac('sha256',$visitor,wp_salt('auth'));

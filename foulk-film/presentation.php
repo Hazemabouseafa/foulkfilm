@@ -16,15 +16,27 @@ function ff_path($id,$guide=false){
 function ff_share_default($settings){
  return ($settings['share_image']??'')?:($settings['pages']['home']['image']??'');
 }
+function ff_meta_defaults($page,$v){
+ $brand=trim($v['brandName']??'')?:'فُلك فيلم';
+ $home=$page==='home';
+ $program=$page==='masterclass'?'ماستر كلاس صناعة الأفلام الوثائقية':($v['courseName']??'');
+ $heading=str_starts_with($page,'guide_')?'دليل المشاركين':$program;
+ return [
+  'meta_title'=>$home?$brand.' | رحلة لتطوير مهارات صناع الأفلام':$brand,
+  'title'=>$home||!$heading?$brand:$heading.' | '.$brand,
+  'description'=>$home?'مساحة للتعلّم والتطوير، تساعد صناع الأفلام على صقل أدواتهم الفنية، واستكشاف أساليب جديدة للتعبير عن أفكارهم وحكاياتهم من خلال الأفلام.':''
+ ];
+}
 function ff_presentation($html,$v,$key,$guide){
  $settings=get_option('ff_settings',[]);
  if(!empty($settings['maintenance'])&&!ff_staff()){
   status_header(503);nocache_headers();header('Retry-After: 3600');
   echo '<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فُلك فيلم</title><body style="background:#fafaf8;display:grid;place-content:center;text-align:center;height:92vh;font:18px/2 sans-serif"><div><img width="76" alt="فلك فيلم" src="'.esc_url(get_theme_file_uri('foulk.svg')).'"><h1>نعود قريبًا</h1><p>'.esc_html($settings['message']?:'نعمل على تحديث الموقع.').'</p></div></body></html>';exit;
  }
- $seo=$settings['pages'][$guide?'guide_'.$key:$key]??[];
+ $page=$guide?'guide_'.$key:$key;
+ $seo=array_replace(ff_meta_defaults($page,$v),array_filter($settings['pages'][$page]??[],fn($value)=>$value!==''));
  $brand=trim(ff_site()['brandName']??'')?:'فُلك فيلم';
- $html=preg_replace_callback('~<title>.*?</title>~s',fn()=>'<title>'.esc_html($brand).'</title>',$html,1);
+ $html=preg_replace_callback('~<title>.*?</title>~s',fn()=>'<title>'.esc_html($seo['meta_title']).'</title>',$html,1);
  $url=$key==='home'?home_url('/'):ff_program_url($key,$guide);
  $custom=($seo['image']??'')?:ff_share_default($settings);
  $image=$custom?:get_theme_file_uri('foulk-share.png');
