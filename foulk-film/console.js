@@ -72,8 +72,17 @@
   days.onchange=()=>{dates.hidden=days.value!=='custom';for(const field of dates.children)field.required=!dates.hidden}
   days.onchange()
  }
+ q('[data-series]')?.addEventListener('change',e=>{
+  for(const chart of all('[data-chart]'))chart.hidden=chart.dataset.chart!==e.target.value
+ })
+ if(typeof Intl.DisplayNames==='function'){
+  const names=new Intl.DisplayNames(['ar'],{type:'region'})
+  for(const cell of all('[data-location] bdi')){
+   cell.textContent=cell.textContent.replace(/^[A-Z]{2}(?= · |$)/,code=>names.of(code)||code)
+  }
+ }
  for(const bar of all('.bars button')){
-  const show=()=>q('.ff-data output').textContent=bar.title
+  const show=()=>bar.closest('[data-chart]').querySelector('output').textContent=bar.title
   for(const event of ['focus','pointerenter','click'])bar.addEventListener(event,show)
  }
  const find=q('#ff-find'),state=q('#ff-state')
