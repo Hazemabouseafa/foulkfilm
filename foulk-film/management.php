@@ -83,7 +83,7 @@ function ff_extra_save(&$g,&$c,$post,$cs){
   }
   foreach(['home',$c,'guide_'.$c] as $page){
    $item=$post['seo'][$page]??[];
-   $s['pages'][$page]=['meta_title'=>sanitize_text_field($item['meta_title']??''),'title'=>sanitize_text_field($item['title']??''),'description'=>sanitize_text_field($item['description']??''),'image'=>ff_url_value($item['image']??'')];
+   $s['pages'][$page]=['title'=>sanitize_text_field($item['title']??''),'description'=>sanitize_text_field($item['description']??''),'image'=>ff_url_value($item['image']??'')];
   }
   update_option('ff_settings',$s);break;
  case 'design':
@@ -159,11 +159,12 @@ function ff_settings_ui($g,$c,$v){
   ff_image_setting('favicon','أيقونة التبويب (Favicon)','صورة مربعة، يُفضّل PNG بمقاس 512 × 512 بكسل.',$settings['favicon']??'',get_theme_file_uri('foulk.svg'),'icon');
   $default=get_theme_file_uri('foulk-share.png');
   ff_image_setting('share_image','صورة مشاركة الروابط','تُستخدم لكل صفحة بدون صورة مخصصة. لو تركتها فارغة، تُستخدم صورة الرئيسية ثم شعار فُلك. يُفضّل JPG أو PNG بمقاس 1200 × 630 بكسل.',$settings['share_image']??'',$default,'social');
-  echo '<h2>الصيانة</h2><label><input type="checkbox" name="maintenance" '.checked(!empty($settings['maintenance']),true,false).'> عرض صفحة صيانة للزوار</label><label>رسالة الزوار<textarea name="message">'.esc_textarea($settings['message']??'').'</textarea></label><h2>محركات البحث ومشاركة الروابط</h2>';
+  echo '<h2>الصيانة</h2><label><input type="checkbox" name="maintenance" '.checked(!empty($settings['maintenance']),true,false).'> عرض صفحة صيانة للزوار</label><label>رسالة الزوار<textarea name="message">'.esc_textarea($settings['message']??'').'</textarea></label><h2>محركات البحث ومشاركة الروابط</h2><p>كل التبويبات بتعرض اسم الموقع فقط. عنوان المشاركة بيظهر عند إرسال رابط الصفحة.</p>';
   foreach(['home'=>'الرئيسية',$c=>'البرنامج','guide_'.$c=>'دليل الدورة'] as $key=>$title){
    echo '<details><summary>'.$title.'</summary>';
    $defaults=ff_meta_defaults($key,$v);
-   foreach(['meta_title'=>'عنوان التبويب ومحركات البحث','title'=>'عنوان المشاركة','description'=>'وصف الصفحة والمشاركة'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="text" placeholder="'.esc_attr($defaults[$k]).'" value="'.esc_attr($settings['pages'][$key][$k]??'').'"></label>';
+   $saved=ff_saved_meta($settings,$key);
+   foreach(['title'=>'عنوان المشاركة','description'=>'وصف الصفحة والمشاركة'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="text" placeholder="'.esc_attr($defaults[$k]).'" value="'.esc_attr($saved[$k]??'').'"></label>';
    ff_image_setting('seo['.$key.'][image]','صورة مخصصة لهذه الصفحة','اتركها فارغة لاستخدام صورة المشاركة العامة.',$settings['pages'][$key]['image']??'',ff_share_default($settings)?:$default,'page');
    echo '</details>';
   }
