@@ -330,18 +330,34 @@
                   />
                 </div>
 
-                <div class="bg-surface border border-ink/15 rounded-xl p-4">
-                  <label for="wlCountry" class="block text-sm font-bold text-ink mb-2">
-                    {{B30}} <span class="text-red-600" aria-hidden="true">*</span>
-                  </label>
-                  <select id="wlCountry" name="country" required autocomplete="country-name" class="w-full border-b border-ink/25 focus:border-tealBrand bg-transparent py-1.5 text-sm text-ink">
-                    <option value="" disabled selected hidden>{{B30}}</option>
-                  </select>
-                  <div id="otherCountryWrap" class="mt-3" hidden>
-                    <input id="wlOtherCountry" name="country_other" type="text" placeholder="{{ph71}}" aria-label="{{ph71}}" disabled
-                      class="w-full border-b border-ink/25 focus:border-tealBrand bg-transparent py-1.5 text-sm text-ink" />
+                <div class="bg-surface border border-ink/15 rounded-xl overflow-hidden">
+                  <button
+                    type="button"
+                    id="countryToggle"
+                    aria-expanded="false"
+                    aria-controls="countryPanel"
+                    class="w-full px-4 py-3.5 flex items-center justify-between text-sm font-bold text-ink hover:bg-neutral-50 transition cursor-pointer"
+                  >
+                    <span>
+                      {{B30}} <span class="text-red-600">*</span>
+                      <span id="selectedCountryBadge" class="mr-2 text-xs font-semibold text-tealBrand"></span>
+                    </span>
+                    <svg class="acc-chevron w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  <div id="countryPanel" hidden class="border-t border-ink/10 p-4 bg-surface">
+                    <div id="countryList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
+                    <div id="otherCountryWrap" class="mt-3 hidden">
+                      <input
+                        id="wlOtherCountry" name="country_other" type="text" placeholder="{{ph71}}"
+                        class="w-full border-b border-ink/25 focus:border-tealBrand bg-transparent py-1.5 text-sm text-ink outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
+
                 <div class="bg-surface border border-ink/15 rounded-xl p-4">
                   <label for="wlCity" class="block text-sm font-bold text-ink mb-2">
                     {{cityLabel}} <span class="text-red-600" aria-hidden="true">*</span>
@@ -533,18 +549,53 @@
 
       const COUNTRIES = {{countries}};
 
-      const countrySelect = document.getElementById('wlCountry');
+      const countryList = document.getElementById('countryList');
       const otherWrap = document.getElementById('otherCountryWrap');
       const otherInput = document.getElementById('wlOtherCountry');
-      function syncCountry() {
-        const other = countrySelect.value === 'أخرى';
-        otherWrap.hidden = !other;
-        otherInput.required = other;
-        otherInput.disabled = !other;
+      const countryToggle = document.getElementById('countryToggle');
+      const countryPanel = document.getElementById('countryPanel');
+      const countryBadge = document.getElementById('selectedCountryBadge');
+
+      if (countryList) {
+        COUNTRIES.forEach((name) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 cursor-pointer py-1';
+          lbl.innerHTML = '<input type="radio" name="country" required class="accent-tealBrand" /><span></span>';lbl.firstElementChild.value=name;lbl.lastElementChild.textContent=name;
+          countryList.appendChild(lbl);
+        });
+
+        const otherLbl = document.createElement('label');
+        otherLbl.className = 'flex items-center gap-2 cursor-pointer py-1';
+        otherLbl.innerHTML = `<input type="radio" name="country" value="أخرى" required class="accent-tealBrand" /><span>أخرى</span>`;
+        countryList.appendChild(otherLbl);
+
+        countryList.addEventListener('change', (e) => {
+          const val = e.target.value;
+          const isOther = val === 'أخرى';
+          otherWrap.classList.toggle('hidden', !isOther);
+          otherInput.required = isOther;
+          countryBadge.textContent = isOther ? '(أخرى)' : `(${val})`;
+          if (!isOther) {
+            countryToggle.setAttribute('aria-expanded', 'false');
+            countryPanel.hidden = true;
+          }
+        });
       }
-      for (const name of new Set([...COUNTRIES, 'أخرى'])) countrySelect.add(new Option(name,name));
-      countrySelect.addEventListener('change',syncCountry);
-      syncCountry();
+
+      if (countryToggle && countryPanel) {
+        countryToggle.addEventListener('click', () => {
+          const open = countryToggle.getAttribute('aria-expanded') === 'true';
+          countryToggle.setAttribute('aria-expanded', String(!open));
+          countryPanel.hidden = open;
+        });
+      }
+
+      if (otherInput) {
+        otherInput.addEventListener('input', () => {
+          const v = otherInput.value.trim();
+          countryBadge.textContent = v ? `(${v})` : '(أخرى)';
+        });
+      }
 
       const waitlistToggle = document.getElementById('waitlistToggle');
       const waitlistPanel = document.getElementById('waitlistPanel');
@@ -600,7 +651,11 @@
             waitlistMsg.textContent = 'تم التحقق من البيانات؛ أضف WAITLIST_ENDPOINT لحفظها تلقائيًا.';
             waitlistMsg.className = 'text-sm font-semibold text-tealDark pt-1';
             waitlistForm.reset();
-            syncCountry();
+            countryBadge.textContent = '';
+            otherWrap.classList.add('hidden');
+            otherInput.required = false;
+            countryToggle.setAttribute('aria-expanded','false');
+            countryPanel.hidden = true;
             waitlistSubmit.disabled = false;
             return;
           }
@@ -615,7 +670,11 @@
             waitlistMsg.textContent = {{msg2}};
             waitlistMsg.className = 'text-sm font-semibold text-tealDark pt-1';
             waitlistForm.reset();
-            syncCountry();
+            countryBadge.textContent = '';
+            otherWrap.classList.add('hidden');
+            otherInput.required = false;
+            countryToggle.setAttribute('aria-expanded','false');
+            countryPanel.hidden = true;
           } catch (_) {
             waitlistMsg.textContent = {{msg3}};
             waitlistMsg.className = 'text-sm font-semibold text-red-700 pt-1';
