@@ -155,6 +155,11 @@ function ff_settings_ui($g,$c,$v){
   }
  }else{
   $settings=get_option('ff_settings',[]);
+  $homeDescription=trim($settings['pages']['home']['description']??'');
+  if($homeDescription==='')$homeDescription=ff_meta_defaults('home',$v)['description'];
+  echo '<h2>مشاركة رابط الموقع</h2><label for="ff-home-description">وصف رابط الصفحة الرئيسية</label>';
+  echo '<textarea id="ff-home-description" name="seo[home][description]" rows="4" dir="auto" class="widefat" aria-describedby="ff-description-help">'.esc_textarea($homeDescription).'</textarea>';
+  echo '<p id="ff-description-help" class="ff-hint">يظهر تحت العنوان عند مشاركة رابط الموقع، وتستخدمه محركات البحث أيضًا. لاستعادة الوصف الأصلي، امسح النص واحفظ التغييرات.</p>';
   echo '<h2>أيقونة الموقع وصورة المشاركة</h2>';
   ff_image_setting('favicon','أيقونة التبويب (Favicon)','صورة مربعة، يُفضّل PNG بمقاس 512 × 512 بكسل.',$settings['favicon']??'',get_theme_file_uri('foulk.svg'),'icon');
   $default=get_theme_file_uri('foulk-share.png');
@@ -164,7 +169,8 @@ function ff_settings_ui($g,$c,$v){
    echo '<details><summary>'.$title.'</summary>';
    $defaults=ff_meta_defaults($key,$v);
    $saved=ff_saved_meta($settings,$key);
-   foreach(['title'=>'عنوان المشاركة','description'=>'وصف الصفحة والمشاركة'] as $k=>$label)echo '<label>'.$label.'<input name="seo['.$key.']['.$k.']" type="text" placeholder="'.esc_attr($defaults[$k]).'" value="'.esc_attr($saved[$k]??'').'"></label>';
+   echo '<label>عنوان المشاركة<input name="seo['.$key.'][title]" type="text" placeholder="'.esc_attr($defaults['title']).'" value="'.esc_attr($saved['title']??'').'"></label>';
+   if($key!=='home')echo '<label>وصف الصفحة والمشاركة<textarea name="seo['.$key.'][description]" rows="3" dir="auto">'.esc_textarea($saved['description']??'').'</textarea></label>';
    ff_image_setting('seo['.$key.'][image]','صورة مخصصة لهذه الصفحة','اتركها فارغة لاستخدام صورة المشاركة العامة.',$settings['pages'][$key]['image']??'',ff_share_default($settings)?:$default,'page');
    echo '</details>';
   }

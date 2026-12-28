@@ -59,7 +59,10 @@ function ff_presentation($html,$v,$key,$guide){
  if(str_starts_with($image,'https://'))$og['image:secure_url']=$image;
  if(!$custom)$og+=['image:width'=>1200,'image:height'=>630,'image:type'=>'image/png'];
  foreach($og as $name=>$value)if($value!=='')$meta.='<meta property="og:'.$name.'" content="'.esc_attr($value).'">';
- if($og['description']!=='')$meta.='<meta name="description" content="'.esc_attr($og['description']).'">';
+ if($og['description']!==''){
+  $meta.='<meta name="description" content="'.esc_attr($og['description']).'">';
+  $meta.='<meta name="twitter:description" content="'.esc_attr($og['description']).'">';
+ }
  $meta.='<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'.esc_attr($og['title']).'"><meta name="twitter:image" content="'.esc_url($image).'">';
  // Put social metadata ahead of the large inline styles on all page types.
  $html=preg_replace_callback('~</title>~i',fn($m)=>$m[0].$meta,$html,1,$inserted);
