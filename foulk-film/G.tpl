@@ -1455,10 +1455,10 @@
       border-radius: 8px;
       background: #ffffff;
       border: 1px solid rgba(20, 20, 20, 0.1);
-      color: var(--muted);
+      color: var(--ink);
     }
     #ff .summary-pill b {
-      color: var(--ink);
+      color: inherit;
       font-weight: 700;
     }
     #ff .rules-grid {
