@@ -119,6 +119,7 @@ function ff_editor($g,$v){
     echo '<input type="'.($type==='image'?'url':esc_attr($type)).'" '.$att.' value="'.esc_attr($val).'" '.(in_array($type,['image','url'])?'placeholder="https://…"':'').'>';
     if($type==='image')echo '<button type="button" class="button mediaPick" data-default="'.esc_url($k==='logo'?get_theme_file_uri('foulk-logo.png'):'').'" data-target="field-'.$k.'">اختيار صورة من المكتبة</button>';
    }
+   if($k==='emailHelp')echo '<small>اتركه فارغًا لإخفاء الإرشادات. ستظل رسائل الخطأ تظهر عند الحاجة.</small>';
    if($k==='ph69')echo '<small>يظهر قبل الكتابة ويختفي بمجرد إدخال البريد. اتركه فارغًا لإخفائه.</small>';
    if($k==='scheduleHeading')echo '<small>اتركه فارغًا لتحديث عدد المحاضرات تلقائيًا، أو اكتب عنوانًا ثابتًا من اختيارك.</small>';
    if($k==='classLocalTime')echo '<small>اكتب اسمًا قصيرًا للقائمة على الموبايل. اتركه فارغًا لاستعادة «توقيتك».</small>';

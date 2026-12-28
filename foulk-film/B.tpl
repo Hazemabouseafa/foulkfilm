@@ -7,6 +7,8 @@
   <title>{{htitle}}</title>
   
   <style>
+    #emailHelp:not(:empty){margin-top:.5rem;overflow-wrap:anywhere}
+    #emailHelp:empty{display:none}
     :root {
       --film-noise-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='foulkNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.04  0 0 0 0 0.04  0 0 0 0 0.04  0 0 0 2.5 -0.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23foulkNoise)'/%3E%3C/svg%3E");
     }
@@ -318,7 +320,7 @@
                     id="wlEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="240" aria-describedby="emailHelp emailError" required dir="ltr" placeholder="{{ph69}}"
                     class="w-full border-b border-ink/25 focus:border-tealBrand bg-transparent py-1.5 text-sm text-ink text-left outline-none transition"
                   />
-                  <p id="emailHelp" class="text-sm text-muted mt-2">اكتب بريدًا تستخدمه بانتظام، مثل <bdi dir="ltr">name@example.com</bdi>.</p>
+                  <p id="emailHelp" dir="auto" class="text-sm text-muted">{{emailHelp}}</p>
                   <p id="emailError" role="alert" class="text-sm text-red-700"></p>
                   <div id="emailCheck" hidden class="text-sm mt-2">
                     هل تقصد <button type="button" id="emailFix" dir="ltr" class="underline text-tealDark"></button>؟
