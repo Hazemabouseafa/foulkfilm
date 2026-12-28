@@ -1906,7 +1906,7 @@ function renderCalendar(){
  const info=document.getElementById('ffCalInfo'),s=cfg.sessions.find(x=>x.date===selected),deadline=!s&&selected!==cfg.demo
  const start=deadline?cfg.deadline:(s||cfg.show).start
  const title=document.createElement('strong'),desc=document.createElement('small')
- title.textContent=s?'المحاضرة '+s.num:deadline?'آخر موعد للتسجيل':'يوم عرض ومناقشة المشاريع'
+ title.textContent=s?'المحاضرة '+s.num:deadline?'آخر موعد للتسجيل':cfg.show.title
  desc.textContent=calendarTime.date(start,{weekday:'long',day:'numeric',month:'long'})+' · '+calendarTime.range(start,deadline?null:(s||cfg.show).end)+' '+calendarTime.label(start)
  info.replaceChildren(title,desc)
 }

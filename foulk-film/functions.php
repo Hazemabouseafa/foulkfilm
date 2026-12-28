@@ -16,7 +16,19 @@ function ff_site(){
  }
  return $v;
 }
-function ff_courses(){return get_option('foulk_courses',['masterclass'=>[]]);}
+function ff_courses(){
+ $courses=get_option('foulk_courses',['masterclass'=>[]]);
+ $site=ff_site();
+ // Snapshot the old shared schedule before either editor saves its own changes.
+ foreach($courses as &$row){
+  $v=array_replace($site,$row);
+  $row+=['guideDemo'=>$v['demo'],'guideProjectLegend'=>$v['M22'],
+   'guideProjectFrom'=>$v['from'],'guideProjectTo'=>$v['to'],
+   'projectFrom'=>$v['from'],'projectTo'=>$v['to']];
+ }
+ unset($row);
+ return $courses;
+}
 function ff_reviews(){return get_option('foulk_reviews',json_decode(ff_read('reviews.json'),true));}
 add_action('after_setup_theme',function(){
  if(get_option('ff_drive_v48'))return;
@@ -55,10 +67,13 @@ function ff_json($v){return wp_json_encode($v,JSON_UNESCAPED_UNICODE|JSON_HEX_TA
 function ff_text($s,$v){
  return preg_replace_callback('/\{\{(\w+)\}\}/',fn($m)=>esc_attr($v[$m[1]]??''),$s);
 }
-function ff_config($v){
- $slot=function($d)use($v){return ['date'=>$d,'start'=>ff_at("$d ".$v['from'])->format('c'),'end'=>ff_at("$d ".$v['to'])->format('c')];};
- $ss=[];foreach(ff_lines($v['sessions']) as $i=>$d)$ss[]=$slot($d)+['num'=>$i+1];
- return ['cohort'=>$v['cohort'],'open'=>ff_open($v),'auto'=>$v['mode']==='auto','deadline'=>ff_at($v['deadline'])->format('c'),'home'=>home_url('/'),'whatsapp'=>$v['wa'],'prices'=>['eg'=>['value'=>$v['eg'],'note'=>$v['egNote'],'url'=>$v['egUrl']],'intl'=>['value'=>$v['usd'],'note'=>$v['intlNote'],'url'=>$v['intlUrl']]],'sessions'=>$ss,'show'=>$slot($v['demo']),'demo'=>$v['demo']];
+function ff_config($v,$guide=false){
+ $slot=function($d,$from,$to){return ['date'=>$d,'start'=>ff_at("$d $from")->format('c'),'end'=>ff_at("$d $to")->format('c')];};
+ $date=$guide?$v['guideDemo']:$v['demo'];
+ $show=$slot($date,$v[$guide?'guideProjectFrom':'projectFrom'],$v[$guide?'guideProjectTo':'projectTo']);
+ if(!$guide)$show['title']=$v['projectTitle'];
+ $ss=[];foreach(ff_lines($v['sessions']) as $i=>$d)$ss[]=$slot($d,$v['from'],$v['to'])+['num'=>$i+1];
+ return ['cohort'=>$v['cohort'],'open'=>ff_open($v),'auto'=>$v['mode']==='auto','deadline'=>ff_at($v['deadline'])->format('c'),'home'=>home_url('/'),'whatsapp'=>$v['wa'],'prices'=>['eg'=>['value'=>$v['eg'],'note'=>$v['egNote'],'url'=>$v['egUrl']],'intl'=>['value'=>$v['usd'],'note'=>$v['intlNote'],'url'=>$v['intlUrl']]],'sessions'=>$ss,'show'=>$show,'demo'=>$date];
 }
 function ff_first_paint(){
  ?>
@@ -121,7 +136,7 @@ function ff_render(){
   $axes='';foreach(ff_lines($v['axes']) as $t)$axes.='<li>'.esc_html($t).'</li>';
   $faq='';foreach(ff_lines($v['faq']) as $t){[$q,$a]=array_pad(explode('|',$t,2),2,'');$faq.='<details><summary>'.esc_html(trim($q)).'</summary><p>'.esc_html(trim($a)).'</p></details>';}
   $s=str_replace('{{calendarTime}}',ff_read('calendar-time.js'),$s);
-  $cfg=ff_config($v);
+  $cfg=ff_config($v,$guide);
   $cfg['cohort']=preg_replace('/^الدورة\s+/u','',$v['cohort']);
   if($guide){
    $lessons=ff_lines($v['lessons']);

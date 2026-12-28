@@ -98,11 +98,20 @@ add_action('admin_init',function(){
 ",$countries);
   if($v['worldCountries']!==ff_site()['worldCountries'])$v['B39']=(string)count($countries);
  }
+ if(in_array($g,['guide','dates'],true)){
+  $guide=$g==='guide';
+  $date=$v[$guide?'guideDemo':'demo']??'';
+  $from=$v[$guide?'guideProjectFrom':'projectFrom']??'';
+  $to=$v[$guide?'guideProjectTo':'projectTo']??'';
+  if(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$date)||!strtotime($date)||ff_at($date)->format('Y-m-d')!==$date)wp_die('راجع تاريخ عرض المشاريع.');
+  foreach([$from,$to] as $time)if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$time))wp_die('راجع توقيت عرض المشاريع.');
+  if($from>=$to)wp_die('وقت نهاية عرض المشاريع لازم يكون بعد البداية.');
+ }
  if($g==='dates'&&empty($v['projectLabel']))wp_die('أدخل وصف يوم عرض المشاريع.');
  if($g==='enroll'&&(!$v['start']||!$v['deadline']||($v['mode']==='auto'&&$v['deadline']<=$v['start'])))wp_die('راجع تاريخ الفتح والإغلاق.');
  if($g==='dates'){
  $dates=ff_lines($v['sessions']);if(!$dates||$v['from']>=$v['to'])wp_die('راجع تواريخ المحاضرات وساعاتها');
- foreach(array_merge($dates,[$v['demo']]) as $d)if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$d)||!strtotime($d)||ff_at($d)->format('Y-m-d')!==$d)wp_die('تاريخ غير صالح');
+ foreach($dates as $d)if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$d)||!strtotime($d)||ff_at($d)->format('Y-m-d')!==$d)wp_die('تاريخ غير صالح');
  sort($dates);$v['sessions']=implode("\n",array_unique($dates));
  }
  if($g==='enroll'&&$v['cohort']!==(array_replace(ff_site(),$cs[$c]))['cohort'])ff_mark_period($c,'دورة جديدة');

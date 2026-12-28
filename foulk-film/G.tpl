@@ -1687,7 +1687,7 @@
             </div>
             <div class="cal-grid" id="ffCalGrid"></div>
             <div class="cal-legend">
-              <span>{{M22}} <i class="lg-sq" style="background:#e5c644;border:1px solid #141414"></i></span>
+              <span>{{guideProjectLegend}} <i class="lg-sq" style="background:#e5c644;border:1px solid #141414"></i></span>
               <span>{{M23}} <i class="lg-sq" style="background:#116c51"></i></span>
             </div>
             <div class="cal-active-info" id="ffCalInfo" aria-live="polite">
